@@ -100,9 +100,26 @@ npx lighthouse http://localhost:4173 --view
 
 ---
 
+## Deployment Guide (Vercel)
+
+This application is pre-configured for zero-config deployment on **Vercel** via `vercel.json` (Vite build preset, SPA client-side routing rewrites for `/journal/*`, `/updates/*`, `/faculty/*`, and `/admin/*`, strict security headers, immutable asset caching, and `X-Robots-Tag: noindex` for `/admin`).
+
+1. **Import the repository in Vercel** (or run `npx vercel` from the project root):
+   - **Framework Preset**: `Vite`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+   - **Environment Variables**: None required (`firebase-applet-config.json` is already bundled). Optional `VITE_FIREBASE_*` variables are supported if you ever point a deployment to a different Firebase project.
+2. **Authorize your Vercel domain in Firebase Authentication**:
+   - Open [Firebase Console](https://console.firebase.google.com/) -> project **`zinc-stage-pn2tx`** -> **Authentication -> Settings -> Authorized domains**.
+   - Click **Add domain** and add your Vercel hostname (e.g., `your-project.vercel.app` and any custom domain such as `education.dhiu.in`) so Google Sign-In and password reset flows work on Vercel.
+3. **Keep Firebase Rules Deployed**:
+   - Vercel hosts the static frontend while Firebase continues to power Authentication, Firestore, and Storage. Whenever you modify `firestore.rules`, `firestore.indexes.json`, or `storage.rules`, deploy them with `npx firebase-tools deploy --only firestore,storage --project zinc-stage-pn2tx`.
+
+---
+
 ## Deployment Guide (Firebase Hosting)
 
-**Why Firebase Hosting?** Because this project already uses Firebase Authentication, Cloud Firestore, and Firebase Storage, deploying on Firebase Hosting keeps hosting rewrites, CSP/HSTS headers, Firestore rules, composite indexes, and Storage rules synchronized in a single `firebase.json` repository with global CDN caching and automatic HTTPS.
+**Alternative:** You can also deploy the frontend directly on Firebase Hosting using `firebase.json`.
 
 ### 1. One-Time Firebase Console Setup
 

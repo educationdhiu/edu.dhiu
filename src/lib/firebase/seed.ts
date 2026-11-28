@@ -3,11 +3,15 @@ import {
   collection,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
   limit,
   query,
   serverTimestamp,
+  setDoc,
   writeBatch,
+  type DocumentReference,
+  type DocumentSnapshot,
 } from 'firebase/firestore';
 import { db } from './config';
 import { handleFirestoreError, OperationType } from './errors';
@@ -26,6 +30,14 @@ export interface SeedSummary {
   message: string;
 }
 
+async function getDocPreferServer(ref: DocumentReference): Promise<DocumentSnapshot> {
+  try {
+    return await getDocFromServer(ref);
+  } catch {
+    return await getDoc(ref);
+  }
+}
+
 /**
  * Ensures the two singleton configuration documents (siteSettings/default and
  * homeContent/default) exist in Firestore so the Admin Homepage and Site Settings
@@ -37,49 +49,54 @@ export async function ensureCoreDocumentsExist(options?: {
 }): Promise<SeedSummary> {
   let createdCount = 0;
 
-  try {
-    const batch = writeBatch(db);
-
-    if (options?.isSuperAdmin) {
-      const settingsRef = doc(db, 'siteSettings', 'default');
-      const settingsSnap = await getDoc(settingsRef);
-      if (!settingsSnap.exists()) {
-        batch.set(settingsRef, {
+  if (options?.isSuperAdmin) {
+    const settingsRef = doc(db, 'siteSettings', 'default');
+    const settingsSnap = await getDocPreferServer(settingsRef);
+    if (!settingsSnap.exists()) {
+      try {
+        await setDoc(settingsRef, {
           ...SEED_SITE_SETTINGS,
           updatedAt: serverTimestamp(),
         });
         createdCount += 1;
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, 'siteSettings/default');
       }
     }
+  }
 
-    const homeRef = doc(db, 'homeContent', 'default');
-    const homeSnap = await getDoc(homeRef);
-    const existingHome = homeSnap.exists() ? (homeSnap.data() as Record<string, unknown>) : null;
-    if (!existingHome || !existingHome.updatesSection || !existingHome.campusSection) {
-      batch.set(homeRef, {
+  const homeRef = doc(db, 'homeContent', 'default');
+  const homeSnap = await getDocPreferServer(homeRef);
+  const existingHome = homeSnap.exists() ? (homeSnap.data() as Record<string, unknown>) : null;
+  if (!existingHome || !existingHome.updatesSection || !existingHome.campusSection) {
+    try {
+      await setDoc(homeRef, {
         ...SEED_HOME_CONTENT,
         updatedAt: serverTimestamp(),
       });
       createdCount += 1;
+    } catch (error) {
+      handleFirestoreError(
+        error,
+        existingHome ? OperationType.UPDATE : OperationType.CREATE,
+        'homeContent/default',
+      );
     }
-
-    if (createdCount > 0) {
-      await batch.commit();
-      return {
-        seeded: true,
-        createdCount,
-        message: `Initialized ${createdCount} core configuration document(s) in Firestore.`,
-      };
-    }
-
-    return {
-      seeded: false,
-      createdCount: 0,
-      message: 'Core configuration documents are already in Firestore.',
-    };
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, 'core-config');
   }
+
+  if (createdCount > 0) {
+    return {
+      seeded: true,
+      createdCount,
+      message: `Initialized ${createdCount} core configuration document(s) in Firestore.`,
+    };
+  }
+
+  return {
+    seeded: false,
+    createdCount: 0,
+    message: 'Core configuration documents are already in Firestore.',
+  };
 }
 
 /**

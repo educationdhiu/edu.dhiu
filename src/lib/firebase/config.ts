@@ -9,9 +9,29 @@ import {
   type Firestore,
 } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
-import firebaseConfig from '../../../firebase-applet-config.json';
+import rawFirebaseConfig from '../../../firebase-applet-config.json';
 
 export const DEFAULT_SUPERADMIN_EMAIL = 'education.dhiu@gmail.com';
+
+const env = typeof import.meta !== 'undefined' ? import.meta.env : undefined;
+
+const firebaseConfig = {
+  ...rawFirebaseConfig,
+  projectId: env?.VITE_FIREBASE_PROJECT_ID || rawFirebaseConfig.projectId,
+  appId: env?.VITE_FIREBASE_APP_ID || rawFirebaseConfig.appId,
+  apiKey: env?.VITE_FIREBASE_API_KEY || rawFirebaseConfig.apiKey,
+  authDomain: env?.VITE_FIREBASE_AUTH_DOMAIN || rawFirebaseConfig.authDomain,
+  firestoreDatabaseId:
+    env?.VITE_FIREBASE_DATABASE_ID || rawFirebaseConfig.firestoreDatabaseId,
+  storageBucket: env?.VITE_FIREBASE_STORAGE_BUCKET || rawFirebaseConfig.storageBucket,
+  messagingSenderId:
+    env?.VITE_FIREBASE_MESSAGING_SENDER_ID || rawFirebaseConfig.messagingSenderId,
+  measurementId: env?.VITE_FIREBASE_MEASUREMENT_ID || rawFirebaseConfig.measurementId,
+  recaptchaSiteKey:
+    env?.VITE_RECAPTCHA_SITE_KEY ||
+    (rawFirebaseConfig as { recaptchaSiteKey?: string }).recaptchaSiteKey ||
+    '',
+};
 
 export const app = initializeApp(firebaseConfig);
 

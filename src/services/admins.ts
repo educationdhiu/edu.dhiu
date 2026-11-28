@@ -135,18 +135,25 @@ export async function getAdminByUid(uid: string): Promise<AdminUser | null> {
 
 export function subscribeAdminByUid(
   uid: string,
-  onData: (admin: AdminUser | null) => void,
+  onData: (
+    admin: AdminUser | null,
+    meta: { fromCache: boolean; hasPendingWrites: boolean },
+  ) => void,
   onError?: (error: Error) => void,
 ): Unsubscribe {
   const safeUid = normalizeId(uid);
   return onSnapshot(
     doc(db, COLLECTION, safeUid),
     (snap) => {
+      const meta = {
+        fromCache: snap.metadata.fromCache,
+        hasPendingWrites: snap.metadata.hasPendingWrites,
+      };
       if (!snap.exists()) {
-        onData(null);
+        onData(null, meta);
         return;
       }
-      onData(normalizeAdminDoc(snap.id, snap.data() as Record<string, unknown>));
+      onData(normalizeAdminDoc(snap.id, snap.data() as Record<string, unknown>), meta);
     },
     (error) => {
       onError?.(error instanceof Error ? error : new Error(String(error)));

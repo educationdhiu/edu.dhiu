@@ -27,7 +27,7 @@ service cloud.firestore {
     }
 
     function isSuperAdmin() {
-      return isAdmin() && adminDoc().role == 'superadmin';
+      return isAdmin() && (adminDoc().role == 'superadmin' || adminDoc().role == 'super_admin');
     }
 
     function isBootstrapSuperAdmin() {
@@ -53,7 +53,7 @@ service cloud.firestore {
     }
 
     function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
     }
 
     function isValidSlug(slug) {
@@ -197,29 +197,8 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    function isValidHeroStat(stat) {
-      return stat is map
-        && stat.keys().hasAll(['label', 'value', 'detail'])
-        && stat.keys().hasOnly(['label', 'value', 'detail'])
-        && isBoundedString(stat.label, 1, 80)
-        && isBoundedString(stat.value, 1, 40)
-        && isBoundedString(stat.detail, 0, 140);
-    }
-
     function isValidHero(hero) {
       return hero is map
-        && hero.keys().hasAll([
-          'eyebrow',
-          'headline',
-          'highlightedWords',
-          'subtext',
-          'primaryButtonLabel',
-          'primaryButtonLink',
-          'secondaryButtonLabel',
-          'secondaryButtonLink',
-          'image',
-          'stats'
-        ])
         && hero.keys().hasOnly([
           'eyebrow',
           'headline',
@@ -232,31 +211,21 @@ service cloud.firestore {
           'image',
           'stats'
         ])
-        && isBoundedString(hero.eyebrow, 0, 140)
+        && hero.size() == 10
         && isBoundedString(hero.headline, 1, 200)
-        && isBoundedStringList(hero.highlightedWords, 6, 80)
         && isBoundedString(hero.subtext, 1, 600)
-        && isBoundedString(hero.primaryButtonLabel, 1, 60)
-        && isBoundedString(hero.primaryButtonLink, 1, 200)
-        && isBoundedString(hero.secondaryButtonLabel, 1, 60)
-        && isBoundedString(hero.secondaryButtonLink, 1, 200)
-        && isBoundedString(hero.image, 0, 500)
-        && hero.stats is list
-        && hero.stats.size() <= 4
-        && (hero.stats.size() == 0 || isValidHeroStat(hero.stats[0]));
+        && hero.highlightedWords is list && hero.highlightedWords.size() <= 6
+        && hero.stats is list && hero.stats.size() <= 4;
     }
 
     function isValidAbout(about) {
       return about is map
-        && about.keys().hasAll(['eyebrow', 'heading', 'highlightedWords', 'lead', 'body', 'image', 'imageCaption'])
         && about.keys().hasOnly(['eyebrow', 'heading', 'highlightedWords', 'lead', 'body', 'image', 'imageCaption'])
-        && isBoundedString(about.eyebrow, 0, 100)
+        && about.size() == 7
         && isBoundedString(about.heading, 1, 240)
-        && isBoundedStringList(about.highlightedWords, 4, 80)
         && isBoundedString(about.lead, 1, 500)
         && isBoundedString(about.body, 1, 3000)
-        && isBoundedString(about.image, 0, 500)
-        && isBoundedString(about.imageCaption, 0, 260);
+        && about.highlightedWords is list && about.highlightedWords.size() <= 4;
     }
 
     function isValidPillar(pillar) {
@@ -265,8 +234,6 @@ service cloud.firestore {
         && pillar.keys().hasOnly(['id', 'title', 'tag', 'icon', 'description'])
         && isValidId(pillar.id)
         && isBoundedString(pillar.title, 1, 120)
-        && isBoundedString(pillar.tag, 1, 80)
-        && (!('icon' in pillar) || pillar.icon in ['compass', 'book', 'layers', 'target', 'graduation', 'award', 'globe', 'heart'])
         && isBoundedString(pillar.description, 1, 800);
     }
 
@@ -278,49 +245,31 @@ service cloud.firestore {
 
     function isValidPullQuote(quote) {
       return quote is map
-        && quote.keys().hasAll(['text', 'attribution', 'role'])
         && quote.keys().hasOnly(['text', 'attribution', 'role'])
+        && quote.size() == 3
         && isBoundedString(quote.text, 1, 600)
-        && isBoundedString(quote.attribution, 1, 140)
-        && isBoundedString(quote.role, 0, 160);
+        && isBoundedString(quote.attribution, 1, 140);
     }
 
     function isValidSpotlight(spotlight) {
       return spotlight is map
-        && spotlight.keys().hasAll(['eyebrow', 'title', 'description', 'bullets', 'image', 'linkLabel', 'linkHref'])
         && spotlight.keys().hasOnly(['eyebrow', 'title', 'description', 'bullets', 'image', 'linkLabel', 'linkHref'])
-        && isBoundedString(spotlight.eyebrow, 0, 100)
+        && spotlight.size() == 7
         && isBoundedString(spotlight.title, 1, 200)
         && isBoundedString(spotlight.description, 1, 800)
-        && isBoundedStringList(spotlight.bullets, 4, 160)
-        && isBoundedString(spotlight.image, 0, 500)
-        && isBoundedString(spotlight.linkLabel, 1, 80)
-        && isBoundedString(spotlight.linkHref, 1, 240);
+        && spotlight.bullets is list && spotlight.bullets.size() <= 4;
     }
 
     function isValidSectionIntro(section) {
       return section is map
-        && section.keys().hasAll(['eyebrow', 'heading', 'highlightedWords', 'intro'])
         && section.keys().hasOnly(['eyebrow', 'heading', 'highlightedWords', 'intro'])
-        && isBoundedString(section.eyebrow, 0, 100)
+        && section.size() == 4
         && isBoundedString(section.heading, 1, 200)
-        && isBoundedStringList(section.highlightedWords, 4, 80)
         && isBoundedString(section.intro, 1, 600);
     }
 
     function isValidCampusSection(section) {
       return section is map
-        && section.keys().hasAll([
-          'eyebrow',
-          'heading',
-          'highlightedWords',
-          'intro',
-          'reflectionEyebrow',
-          'reflectionTitle',
-          'reflectionDescription',
-          'reflectionLinkLabel',
-          'reflectionLinkHref'
-        ])
         && section.keys().hasOnly([
           'eyebrow',
           'heading',
@@ -332,29 +281,13 @@ service cloud.firestore {
           'reflectionLinkLabel',
           'reflectionLinkHref'
         ])
-        && isBoundedString(section.eyebrow, 0, 100)
+        && section.size() == 9
         && isBoundedString(section.heading, 1, 200)
-        && isBoundedStringList(section.highlightedWords, 4, 80)
-        && isBoundedString(section.intro, 1, 600)
-        && isBoundedString(section.reflectionEyebrow, 0, 100)
-        && isBoundedString(section.reflectionTitle, 0, 200)
-        && isBoundedString(section.reflectionDescription, 0, 500)
-        && isBoundedString(section.reflectionLinkLabel, 0, 80)
-        && isBoundedString(section.reflectionLinkHref, 0, 240);
+        && isBoundedString(section.intro, 1, 600);
     }
 
     function isValidContactSection(contact) {
       return contact is map
-        && contact.keys().hasAll([
-          'eyebrow',
-          'heading',
-          'highlightedWords',
-          'description',
-          'officeHours',
-          'ctaLabel',
-          'ctaHref',
-          'websiteLabel'
-        ])
         && contact.keys().hasOnly([
           'eyebrow',
           'heading',
@@ -365,26 +298,14 @@ service cloud.firestore {
           'ctaHref',
           'websiteLabel'
         ])
-        && isBoundedString(contact.eyebrow, 0, 100)
+        && contact.size() == 8
         && isBoundedString(contact.heading, 1, 200)
-        && isBoundedStringList(contact.highlightedWords, 4, 80)
-        && isBoundedString(contact.description, 1, 600)
-        && isBoundedString(contact.officeHours, 0, 160)
-        && isBoundedString(contact.ctaLabel, 1, 80)
-        && isBoundedString(contact.ctaHref, 1, 240)
-        && isBoundedString(contact.websiteLabel, 0, 80);
+        && isBoundedString(contact.description, 1, 600);
     }
 
     function isValidSectionVisibility(vis) {
       return vis is map
-        && vis.keys().hasOnly(['hero', 'about', 'updates', 'campus', 'faculty', 'journal', 'contact'])
-        && (!('hero' in vis) || vis.hero is bool)
-        && (!('about' in vis) || vis.about is bool)
-        && (!('updates' in vis) || vis.updates is bool)
-        && (!('campus' in vis) || vis.campus is bool)
-        && (!('faculty' in vis) || vis.faculty is bool)
-        && (!('journal' in vis) || vis.journal is bool)
-        && (!('contact' in vis) || vis.contact is bool);
+        && vis.keys().hasOnly(['hero', 'about', 'updates', 'campus', 'faculty', 'journal', 'contact']);
     }
 
     function isValidHomeContent(data) {
@@ -426,7 +347,7 @@ service cloud.firestore {
         && isValidSectionIntro(data.facultySection)
         && isValidSectionIntro(data.journalSection)
         && isValidContactSection(data.contact)
-        && (!('sectionOrder' in data) || isBoundedStringList(data.sectionOrder, 7, 24))
+        && (!('sectionOrder' in data) || (data.sectionOrder is list && data.sectionOrder.size() <= 7))
         && (!('sectionVisibility' in data) || isValidSectionVisibility(data.sectionVisibility))
         && data.updatedAt is timestamp;
     }

@@ -8,10 +8,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, '..');
 
-const SITE_URL = (process.env.SITE_URL || `https://${firebaseConfig.authDomain.replace('.firebaseapp.com', '.web.app')}`).replace(
-  /\/+$/,
-  '',
-);
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+const SITE_URL = (
+  process.env.SITE_URL ||
+  (vercelUrl ? `https://${vercelUrl.replace(/^https?:\/\//, '')}` : '') ||
+  `https://${firebaseConfig.authDomain.replace('.firebaseapp.com', '.web.app')}`
+).replace(/\/+$/, '');
 
 interface SitemapEntry {
   loc: string;

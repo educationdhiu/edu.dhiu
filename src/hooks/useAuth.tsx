@@ -256,7 +256,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       unsubscribeAdminDoc = subscribeAdminByUid(
         firebaseUser.uid,
-        (profile) => {
+        (profile, meta) => {
           if (!mounted) return;
 
           const isActiveAdmin = Boolean(profile && profile.active === true);
@@ -349,8 +349,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
 
           // Ensure core siteSettings & homeContent singleton documents exist in Firestore
-          // without ever auto-creating or resurrecting faculty, journal, update, or gallery records
-          if (!bootstrapPendingRef.current && seededForUidRef.current !== firebaseUser.uid) {
+          // only once the admin record is confirmed on the server (no pending writes)
+          if (
+            !bootstrapPendingRef.current &&
+            !meta.hasPendingWrites &&
+            seededForUidRef.current !== firebaseUser.uid
+          ) {
             seededForUidRef.current = firebaseUser.uid;
             void ensureCoreDocumentsExist({ isSuperAdmin: profile.role === 'superadmin' }).catch(
               (err) => {

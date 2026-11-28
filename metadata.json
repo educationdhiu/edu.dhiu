@@ -1,0 +1,6 @@
+{
+  "name": "Department of Educational Leadership & Management — DHIU",
+  "description": "Official academic website for the Department of Educational Leadership & Management at Darul Huda Islamic University, Chemmad, Kerala.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

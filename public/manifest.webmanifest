@@ -1,0 +1,16 @@
+{
+  "name": "Department of Educational Leadership & Management — Darul Huda Islamic University",
+  "short_name": "ELM — DHIU",
+  "description": "Official academic website for the Department of Educational Leadership & Management at Darul Huda Islamic University, Chemmad, Kerala.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F7F5",
+  "theme_color": "#1E3A2F",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

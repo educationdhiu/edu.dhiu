@@ -1,0 +1,384 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global institutional metadata, branding, contact details, and footer copy for the department website.",
+      "type": "object",
+      "properties": {
+        "departmentName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "departmentShortName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "universityName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "logo": { "type": "string", "maxLength": 500 },
+        "favicon": { "type": "string", "maxLength": 500 },
+        "tagline": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "contactEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "phone": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "minLength": 1, "maxLength": 320 },
+        "mapLink": { "type": "string", "maxLength": 500 },
+        "socialLinks": { "type": "object" },
+        "customSocialLinks": { "type": "array" },
+        "footerText": { "type": "string", "minLength": 1, "maxLength": 320 },
+        "seo": { "type": "object" },
+        "navigation": { "type": "array" },
+        "announcementBanner": { "type": "object" },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "departmentName",
+        "departmentShortName",
+        "universityName",
+        "logo",
+        "tagline",
+        "contactEmail",
+        "phone",
+        "address",
+        "mapLink",
+        "socialLinks",
+        "footerText",
+        "updatedAt"
+      ]
+    },
+    "HomeContent": {
+      "title": "HomeContent",
+      "description": "Editable structured content blocks for all sections of the public landing page.",
+      "type": "object",
+      "properties": {
+        "hero": { "type": "object" },
+        "about": { "type": "object" },
+        "pillars": { "type": "array" },
+        "pullQuote": { "type": "object" },
+        "spotlight": { "type": "object" },
+        "updatesSection": { "type": "object" },
+        "campusSection": { "type": "object" },
+        "facultySection": { "type": "object" },
+        "journalSection": { "type": "object" },
+        "contact": { "type": "object" },
+        "sectionOrder": { "type": "array" },
+        "sectionVisibility": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "hero",
+        "about",
+        "pillars",
+        "pullQuote",
+        "spotlight",
+        "updatesSection",
+        "campusSection",
+        "facultySection",
+        "journalSection",
+        "contact",
+        "updatedAt"
+      ]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Department journal entry including articles, research notes, interviews, and student voices.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["article", "research note", "interview", "student voice"]
+        },
+        "author": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "authorRole": { "type": "string", "maxLength": 160 },
+        "date": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "coverImage": { "type": "string", "maxLength": 500 },
+        "coverAlt": { "type": "string", "maxLength": 200 },
+        "coverCaption": { "type": "string", "maxLength": 300 },
+        "excerpt": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 50000 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "scheduledPublishAt": { "type": "string", "maxLength": 40 },
+        "tags": { "type": "array" },
+        "viewCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "slug",
+        "type",
+        "author",
+        "date",
+        "coverImage",
+        "excerpt",
+        "body",
+        "status",
+        "tags",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Update": {
+      "title": "Update",
+      "description": "Departmental event or official academic announcement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "kind": { "type": "string", "enum": ["event", "announcement"] },
+        "date": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "endDate": { "type": "string", "maxLength": 32 },
+        "time": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 200 },
+        "shortDescription": { "type": "string", "maxLength": 400 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 12000 },
+        "link": { "type": "string", "maxLength": 500 },
+        "officialNotice": { "type": "boolean" },
+        "pinned": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "viewCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "slug",
+        "kind",
+        "date",
+        "location",
+        "description",
+        "link",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Curated photograph documenting campus spaces, seminars, and academic life.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "caption": { "type": "string", "maxLength": 400 },
+        "altText": { "type": "string", "maxLength": 240 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "photoPosition": { "type": "object" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "order": { "type": "integer" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "caption",
+        "image",
+        "category",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FacultyMember": {
+      "title": "FacultyMember",
+      "description": "Academic profile of a department faculty member.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "designation": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "departmentRole": { "type": "string", "maxLength": 140 },
+        "qualifications": { "type": "array" },
+        "researchInterests": { "type": "array" },
+        "teachingAreas": { "type": "array" },
+        "biography": { "type": "string", "maxLength": 8000 },
+        "shortBio": { "type": "string", "maxLength": 400 },
+        "photo": { "type": "string", "maxLength": 500 },
+        "photoPosition": { "type": "object" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "officeHours": { "type": "string", "maxLength": 200 },
+        "links": { "type": "array" },
+        "publications": { "type": "array" },
+        "order": { "type": "integer" },
+        "visible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "slug",
+        "designation",
+        "qualifications",
+        "researchInterests",
+        "biography",
+        "photo",
+        "email",
+        "order",
+        "visible",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Public inquiry message submitted through the department contact form for administrator review.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["unread", "read", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized department administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "name": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["superadmin", "editor"] },
+        "active": { "type": "boolean" },
+        "mustChangePassword": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "lastSignInAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "name", "role", "active", "mustChangePassword", "createdAt", "createdBy"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative activity audit record (admin create-only, superadmin read-only).",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "actorRole": { "type": "string", "enum": ["superadmin", "editor"] },
+        "action": {
+          "type": "string",
+          "enum": [
+            "sign_in",
+            "sign_out",
+            "password_changed",
+            "create",
+            "update",
+            "delete",
+            "publish",
+            "unpublish",
+            "role_change",
+            "seed"
+          ]
+        },
+        "resourceType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "resourceId": { "type": "string", "maxLength": 140 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "actorUid",
+        "actorEmail",
+        "actorRole",
+        "action",
+        "resourceType",
+        "resourceId",
+        "summary",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/siteSettings/{docId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Singleton department site settings stored at /siteSettings/default."
+    },
+    "/homeContent/{docId}": {
+      "schema": { "$ref": "#/entities/HomeContent" },
+      "description": "Singleton landing page content stored at /homeContent/default."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Department journal articles, research notes, interviews, and student voices."
+    },
+    "/updates/{updateId}": {
+      "schema": { "$ref": "#/entities/Update" },
+      "description": "Departmental events and academic announcements."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Curated campus and academic life photographs."
+    },
+    "/faculty/{facultyId}": {
+      "schema": { "$ref": "#/entities/FacultyMember" },
+      "description": "Department faculty directory profiles."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact form inquiries submitted by visitors and readable only by admins."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Private RBAC registry of authorized department administrators."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit trail of admin sign-ins and content mutations."
+    }
+  }
+}

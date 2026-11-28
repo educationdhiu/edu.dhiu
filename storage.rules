@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAuthorizedAdmin() {
+      return isSignedIn()
+        && firestore.exists(/databases/ai-studio-80e9a7f7-d88b-4f5e-804e-8c8a652b3c8d/documents/admins/$(request.auth.uid))
+        && firestore.get(/databases/ai-studio-80e9a7f7-d88b-4f5e-804e-8c8a652b3c8d/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    function isAllowedImageType() {
+      return request.resource != null
+        && request.resource.contentType != null
+        && request.resource.contentType.matches('^image/(jpeg|png|webp|avif)$');
+    }
+
+    function withinSizeLimit(folder) {
+      return (folder == 'posts' && request.resource.size <= 2 * 1024 * 1024)
+        || (folder == 'faculty' && request.resource.size <= 8 * 1024 * 1024)
+        || (folder == 'gallery' && request.resource.size <= 5 * 1024 * 1024)
+        || (folder in ['branding', 'home'] && request.resource.size <= 2 * 1024 * 1024);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    match /public/{folder}/{fileName} {
+      allow read: if folder in ['faculty', 'posts', 'gallery', 'branding', 'home'];
+      allow create, update: if isAuthorizedAdmin()
+        && folder in ['faculty', 'posts', 'gallery', 'branding', 'home']
+        && isAllowedImageType()
+        && withinSizeLimit(folder);
+      allow delete: if isAuthorizedAdmin()
+        && folder in ['faculty', 'posts', 'gallery', 'branding', 'home'];
+    }
+  }
+}

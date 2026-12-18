@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 type BadgeTone = 'neutral' | 'primary' | 'accent' | 'success' | 'danger';
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: 'border-border bg-bg text-muted',
-  primary: 'border-primary/15 bg-primary-soft text-primary',
-  accent: 'border-accent/60 bg-accent-soft text-ink',
+  neutral: 'border-border bg-sand-soft text-muted',
+  primary: 'border-primary/20 bg-primary-soft text-primary',
+  accent: 'border-accent/40 bg-accent-soft text-accent-text',
   success: 'border-success/25 bg-success/10 text-success',
   danger: 'border-danger/25 bg-danger/10 text-danger',
 };

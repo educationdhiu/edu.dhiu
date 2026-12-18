@@ -68,9 +68,15 @@ async function buildSitemap() {
   const today = new Date().toISOString().slice(0, 10);
   const entries: SitemapEntry[] = [
     { loc: `${SITE_URL}/`, lastmod: today, changefreq: 'weekly', priority: '1.0' },
+    { loc: `${SITE_URL}/about`, lastmod: today, changefreq: 'monthly', priority: '0.9' },
+    { loc: `${SITE_URL}/vision-mission`, lastmod: today, changefreq: 'monthly', priority: '0.85' },
+    { loc: `${SITE_URL}/programs`, lastmod: today, changefreq: 'monthly', priority: '0.9' },
+    { loc: `${SITE_URL}/research`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
     { loc: `${SITE_URL}/updates`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
     { loc: `${SITE_URL}/journal`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
     { loc: `${SITE_URL}/faculty`, lastmod: today, changefreq: 'monthly', priority: '0.85' },
+    { loc: `${SITE_URL}/gallery`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
+    { loc: `${SITE_URL}/contact`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
   ];
 
   // 1. Published Journal posts

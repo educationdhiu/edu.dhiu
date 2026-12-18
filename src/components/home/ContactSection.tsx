@@ -114,7 +114,7 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
       const msg =
         error instanceof Error
           ? error.message
-          : 'Unable to send your enquiry right now. Please try emailing the department directly.';
+          : 'Unable to send your enquiry right now. Please try emailing the academic office directly.';
       setSubmitError(msg);
     } finally {
       setSubmitting(false);
@@ -129,18 +129,18 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
     >
       <Container>
         <ScrollReveal>
-          {/* Top split: Contact invitation & details (left) + Forest-Green Institutional Card (right) */}
           <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="flex flex-col justify-between lg:col-span-7">
               <div>
                 {contact.eyebrow ? <ThemeEyebrow label={contact.eyebrow} /> : null}
                 <h2
                   id="contact-heading"
-                  className="mt-3 font-serif text-3xl font-bold leading-[1.15] tracking-[-0.025em] text-ink sm:text-4xl"
+                  className="mt-3 font-serif text-3xl font-bold leading-[1.15] tracking-[-0.02em] text-primary sm:text-4xl"
                 >
                   <HighlightText
                     text={contact.heading}
                     highlightedWords={contact.highlightedWords}
+                    highlightClassName="italic text-accent-text"
                   />
                 </h2>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
@@ -149,7 +149,7 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
 
                 <dl className="mt-7 space-y-3.5 text-sm text-ink">
                   <div className="flex items-start gap-3">
-                    <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-accent">
+                    <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-accent-light">
                       <MapPin className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="pt-1">
@@ -158,7 +158,7 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-accent">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-accent-light">
                       <Mail className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
@@ -166,7 +166,7 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
                       <dd>
                         <a
                           href={`mailto:${settings.contactEmail}`}
-                          className="font-medium text-ink transition-colors hover:text-primary"
+                          className="font-medium text-primary transition-colors hover:text-accent-text"
                         >
                           {settings.contactEmail}
                         </a>
@@ -175,7 +175,7 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
                   </div>
                   {settings.phone ? (
                     <div className="flex items-center gap-3">
-                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-accent">
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-accent-light">
                         <Phone className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div>
@@ -183,7 +183,7 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
                         <dd className="font-medium tabular-nums text-muted">
                           <a
                             href={`tel:${settings.phone.replace(/\s+/g, '')}`}
-                            className="transition-colors hover:text-primary"
+                            className="transition-colors hover:text-accent-text"
                           >
                             {settings.phone}
                           </a>
@@ -195,7 +195,7 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
 
                 {contact.officeHours ? (
                   <p className="mt-5 text-xs text-muted">
-                    <span className="font-semibold text-ink">Office Hours:</span>{' '}
+                    <span className="font-semibold text-primary">Office Hours:</span>{' '}
                     {contact.officeHours}
                   </p>
                 ) : null}
@@ -206,11 +206,11 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
                   href={universityWebsite}
                   target="_blank"
                   rel="noopener noreferrer"
-                  variant="primary"
+                  variant="secondary"
                   size="md"
                 >
                   <span>{contact.websiteLabel || 'Visit University Website'}</span>
-                  <ArrowUpRight className="h-4 w-4 text-accent" aria-hidden="true" />
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </ButtonAnchor>
 
                 <ButtonAnchor href={safeCtaHref} variant="outline" size="md">
@@ -220,9 +220,8 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
               </div>
             </div>
 
-            {/* Right: Deep Forest-Green Institutional Department Card */}
             <div className="lg:col-span-5">
-              <div className="flex h-full flex-col justify-between rounded-2xl bg-primary p-7 text-white shadow-[var(--shadow-elevated)] sm:p-8">
+              <div className="flex h-full flex-col justify-between rounded-2xl bg-primary p-7 text-sand-soft shadow-[var(--shadow-elevated)] sm:p-8">
                 <div>
                   <div className="flex items-center gap-3.5">
                     {settings.logo && !logoFailed ? (
@@ -231,12 +230,12 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
                         alt={settings.departmentName}
                         referrerPolicy="no-referrer"
                         onError={() => setLogoFailed(true)}
-                        className="h-12 w-12 shrink-0 rounded-full bg-accent p-1.5 object-contain"
+                        className="h-12 w-12 shrink-0 rounded-full border border-accent/50 bg-sand-soft p-1.5 object-contain"
                       />
                     ) : (
                       <span
                         aria-hidden="true"
-                        className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-primary"
+                        className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-primary shadow-[var(--shadow-subtle)]"
                       >
                         <svg
                           viewBox="0 0 24 24"
@@ -252,30 +251,30 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
                       </span>
                     )}
                     <div>
-                      <p className="font-sans text-xs font-semibold text-accent">
+                      <p className="font-sans text-xs font-semibold text-accent-light">
                         {settings.universityName}
                       </p>
-                      <h3 className="mt-0.5 font-serif text-lg font-bold leading-snug text-white">
+                      <h3 className="mt-0.5 font-serif text-lg font-bold leading-snug text-sand-soft">
                         {settings.departmentName}
                       </h3>
                     </div>
                   </div>
 
-                  <p className="mt-5 border-t border-white/15 pt-5 text-sm leading-relaxed text-white/80">
+                  <p className="mt-5 border-t border-sand/15 pt-5 text-sm leading-relaxed text-sand/85">
                     {settings.tagline}
                   </p>
 
-                  <p className="mt-4 text-xs leading-relaxed text-white/75">
-                    <span className="font-semibold text-white">Location:</span> {settings.address}
+                  <p className="mt-4 text-xs leading-relaxed text-sand/80">
+                    <span className="font-semibold text-sand-soft">Location:</span> {settings.address}
                   </p>
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5 text-xs font-semibold">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-sand/15 pt-5 text-xs font-semibold">
                   <a
                     href={universityWebsite}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-accent transition-colors hover:text-white"
+                    className="inline-flex items-center gap-1 text-accent-light transition-colors hover:text-white"
                   >
                     <span>{universityWebsite.replace(/^https?:\/\//, '')}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -285,7 +284,7 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
                       href={safeMapLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-white/75 transition-colors hover:text-accent"
+                      className="text-sand/80 transition-colors hover:text-accent-light"
                     >
                       Campus Map
                     </a>
@@ -295,17 +294,16 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
             </div>
           </div>
 
-          {/* Enquiry Message Form saving to Firestore /messages */}
           <Card padding="lg" className="mt-10 bg-surface">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
               <div className="lg:col-span-4">
                 <ThemeEyebrow label="Direct Correspondence" />
-                <h3 className="mt-3 font-serif text-2xl font-bold text-ink">
-                  Write to the Department
+                <h3 className="mt-3 font-serif text-2xl font-bold text-primary">
+                  Write to Us
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-muted">
-                  Messages submitted here are delivered securely to the departmental administration
-                  for review and response.
+                  Messages submitted here are delivered securely to the academic administration for
+                  review and response.
                 </p>
               </div>
 
@@ -321,12 +319,12 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
                         aria-hidden="true"
                       />
                       <div>
-                        <h4 className="font-serif text-lg font-bold text-ink">
+                        <h4 className="font-serif text-lg font-bold text-primary">
                           Enquiry received
                         </h4>
                         <p className="mt-1 text-sm leading-relaxed text-muted">
-                          Thank you for contacting the {settings.departmentName}. Your message has
-                          been recorded for review by the department office.
+                          Thank you for contacting {settings.departmentName}. Your message has been
+                          recorded for review by the academic office.
                         </p>
                         <div className="mt-4">
                           <Button
@@ -407,11 +405,11 @@ export function ContactSection({ contact, settings }: ContactSectionProps) {
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                       <p className="text-xs text-muted">
-                        All fields are required. Your contact details are visible only to department
+                        All fields are required. Your contact details are visible only to program
                         administrators.
                       </p>
-                      <Button type="submit" variant="primary" size="md" loading={submitting}>
-                        <Send className="h-4 w-4 text-accent" aria-hidden="true" />
+                      <Button type="submit" variant="secondary" size="md" loading={submitting}>
+                        <Send className="h-4 w-4" aria-hidden="true" />
                         <span>Send Message</span>
                       </Button>
                     </div>

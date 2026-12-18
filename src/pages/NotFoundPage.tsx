@@ -1,9 +1,9 @@
 import { ArrowLeft } from 'lucide-react';
 import { ButtonLink, Container } from '../components/ui';
-import { useDocumentHead, useSiteSettings } from '../hooks';
+import { useDocumentHead, usePublicSiteSettings } from '../hooks';
 
 export function NotFoundPage() {
-  const { data: settings } = useSiteSettings();
+  const { data: settings } = usePublicSiteSettings();
 
   useDocumentHead({
     title: 'Page Not Found',
@@ -23,7 +23,7 @@ export function NotFoundPage() {
             Page not found
           </h1>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
-            The page you requested may have been moved, renamed, or removed from the departmental
+            The page you requested may have been moved, renamed, or removed from the academic
             archive.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">

@@ -1,22 +1,24 @@
 import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'white';
+type ButtonVariant = 'primary' | 'secondary' | 'sand' | 'outline' | 'ghost' | 'danger' | 'white';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-primary text-white border border-primary hover:bg-primary-hover hover:border-primary-hover shadow-[var(--shadow-subtle)]',
+    'bg-primary text-sand-soft border border-primary hover:bg-primary-hover hover:border-primary-hover shadow-[var(--shadow-subtle)]',
   secondary:
-    'bg-accent text-ink border border-accent hover:bg-accent-hover hover:border-accent-hover shadow-[var(--shadow-subtle)]',
+    'bg-accent text-primary border border-accent hover:bg-[#FF8072] hover:border-[#FF8072] shadow-[var(--shadow-subtle)]',
+  sand:
+    'bg-sand text-primary border border-border hover:bg-sand/85 hover:border-primary/40 shadow-[var(--shadow-subtle)]',
   outline:
-    'bg-surface text-ink border border-border hover:border-primary hover:text-primary',
+    'bg-surface text-primary border border-border hover:border-accent hover:text-accent-text hover:bg-accent-soft/50',
   ghost:
-    'bg-transparent text-ink border border-transparent hover:bg-primary/6 hover:text-primary',
+    'bg-transparent text-ink border border-transparent hover:bg-primary/8 hover:text-primary',
   danger:
     'bg-danger text-white border border-danger hover:bg-danger/90',
   white:
-    'bg-white text-primary border border-white hover:bg-accent hover:border-accent hover:text-ink shadow-[var(--shadow-subtle)]',
+    'bg-sand-soft text-primary border border-sand hover:bg-accent hover:border-accent hover:text-primary shadow-[var(--shadow-subtle)]',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -26,7 +28,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 };
 
 const BASE_CLASSES =
-  'inline-flex items-center justify-center font-sans font-semibold rounded-full whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center font-sans font-semibold rounded-full whitespace-nowrap shrink-0 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed disabled:hover:translate-y-0';
 
 interface SharedButtonProps {
   variant?: ButtonVariant;

@@ -7,6 +7,8 @@ export type AdminPermission =
   | 'manage_gallery'
   | 'manage_faculty'
   | 'manage_home_content'
+  | 'manage_pages'
+  | 'manage_media'
   | 'manage_messages'
   | 'manage_site_settings'
   | 'manage_admins'
@@ -21,6 +23,8 @@ const ROLE_PERMISSIONS: Record<AdminRole, ReadonlySet<AdminPermission>> = {
     'manage_gallery',
     'manage_faculty',
     'manage_home_content',
+    'manage_pages',
+    'manage_media',
     'manage_messages',
     'manage_site_settings',
     'manage_admins',
@@ -34,6 +38,8 @@ const ROLE_PERMISSIONS: Record<AdminRole, ReadonlySet<AdminPermission>> = {
     'manage_gallery',
     'manage_faculty',
     'manage_home_content',
+    'manage_pages',
+    'manage_media',
     'manage_messages',
   ]),
 };

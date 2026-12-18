@@ -2,7 +2,7 @@ import { ArrowLeft, Clock, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-r
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Input } from '../components/ui';
-import { useAuth, useDocumentHead, useSiteSettings } from '../hooks';
+import { useAuth, useDocumentHead, usePublicSiteSettings } from '../hooks';
 import {
   formatCountdown,
   getLoginThrottleStatus,
@@ -27,7 +27,7 @@ export function AdminLoginPage() {
     sendPasswordReset,
     signOutUser,
   } = useAuth();
-  const { data: settings } = useSiteSettings();
+  const { data: settings } = usePublicSiteSettings();
   const navigate = useNavigate();
   const location = useLocation();
   const state = (location.state as LocationState | null) ?? null;
@@ -38,7 +38,7 @@ export function AdminLoginPage() {
 
   useDocumentHead({
     title: 'Administration Sign In',
-    description: 'Sign in to the Department of Educational Leadership & Management administration portal.',
+    description: 'Sign in to the Educational Leadership & Management administration portal.',
     settings,
     noIndex: true,
   });
@@ -165,7 +165,7 @@ export function AdminLoginPage() {
       <div className="mx-auto w-full max-w-md pt-4 sm:pt-10">
         {/* Institutional Header */}
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-sm border border-primary/20 bg-primary text-white shadow-[var(--shadow-subtle)]">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-primary/20 bg-primary text-white shadow-[var(--shadow-subtle)]">
             {settings.logo ? (
               <img
                 src={settings.logo}
@@ -180,7 +180,7 @@ export function AdminLoginPage() {
             {settings.universityName}
           </p>
           <h1 className="mt-2 font-serif text-2xl font-medium tracking-tight text-ink sm:text-[1.75rem]">
-            Department Administration
+            Academic Administration
           </h1>
           <p className="mt-1.5 text-sm text-muted">
             {settings.departmentName}
@@ -213,7 +213,7 @@ export function AdminLoginPage() {
               role="alert"
               className="mb-5 rounded-sm border border-danger/30 bg-danger/5 px-3.5 py-3 text-xs leading-relaxed text-danger"
             >
-              That account is not authorized to access Department Administration.
+              That account is not authorized to access Academic Administration.
             </div>
           ) : null}
 
@@ -222,7 +222,7 @@ export function AdminLoginPage() {
               <div className="mb-6">
                 <h2 className="font-serif text-lg font-medium text-ink">Sign in</h2>
                 <p className="mt-1 text-xs text-muted">
-                  Authorized faculty and departmental administrators only.
+                  Authorized faculty and program administrators only.
                 </p>
               </div>
 
@@ -426,7 +426,7 @@ export function AdminLoginPage() {
             className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-muted transition-colors hover:text-primary"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Return to department website</span>
+            <span>Return to website</span>
           </Link>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { stripDepartmentPublicText } from '../lib/format';
 import type { SiteSettings } from '../types';
 
 export interface ArticleStructuredData {
@@ -108,12 +109,21 @@ export function useDocumentHead({
   const breadcrumbsKey = breadcrumbs ? JSON.stringify(breadcrumbs) : '';
 
   useEffect(() => {
+    const isAdminRoute = window.location.pathname.startsWith('/admin');
+    const cleanPublic = (val: string) => (isAdminRoute ? val : stripDepartmentPublicText(val));
+
+    const deptName = cleanPublic(settings.departmentName);
+    const deptShortName = cleanPublic(settings.departmentShortName);
+    const tagline = cleanPublic(settings.tagline);
+
     const defaultTitle =
-      settings.seo?.siteTitle?.trim() ||
-      `${settings.departmentName} — ${settings.universityName}`;
-    const pageTitle = title ? `${title} — ${settings.departmentShortName}` : defaultTitle;
-    const pageDescription =
-      description || settings.seo?.description?.trim() || settings.tagline;
+      cleanPublic(settings.seo?.siteTitle?.trim() || '') ||
+      `${deptName} — ${settings.universityName}`;
+    const cleanTitle = title ? cleanPublic(title) : undefined;
+    const pageTitle = cleanTitle ? `${cleanTitle} — ${deptShortName}` : defaultTitle;
+    const pageDescription = cleanPublic(
+      description || settings.seo?.description?.trim() || settings.tagline,
+    );
     const resolvedOgImage = ogImage || settings.seo?.ogImage?.trim() || '';
     const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
 
@@ -133,7 +143,7 @@ export function useDocumentHead({
     upsertMeta(
       'meta[property="og:site_name"]',
       { property: 'og:site_name' },
-      `${settings.departmentName}, ${settings.universityName}`,
+      `${deptName}, ${settings.universityName}`,
     );
     upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title' }, pageTitle);
     upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description' }, pageDescription);
@@ -152,15 +162,15 @@ export function useDocumentHead({
     const iconHref = settings.favicon?.trim() || settings.logo?.trim() || '/favicon.svg';
     upsertLink('icon', iconHref, iconHref.endsWith('.svg') ? 'image/svg+xml' : undefined);
 
-    // Dynamic Web App Manifest reflecting department branding & logo
+    // Dynamic Web App Manifest reflecting branding & logo
     const manifestPayload = {
-      name: `${settings.departmentName} — ${settings.universityName}`,
-      short_name: settings.departmentShortName,
-      description: settings.tagline,
+      name: `${deptName} — ${settings.universityName}`,
+      short_name: deptShortName,
+      description: tagline,
       start_url: '/',
       display: 'standalone',
-      background_color: '#FAF8F3',
-      theme_color: '#0B3B34',
+      background_color: '#F4EDED',
+      theme_color: '#14213D',
       icons: [
         {
           src: iconHref.startsWith('http') ? iconHref : `${window.location.origin}${iconHref}`,
@@ -180,13 +190,13 @@ export function useDocumentHead({
     upsertJsonLd('organization', {
       '@context': 'https://schema.org',
       '@type': 'EducationalOrganization',
-      name: settings.departmentName,
+      name: deptName,
       parentOrganization: {
         '@type': 'CollegeOrUniversity',
         name: settings.universityName,
         url: settings.socialLinks?.website || canonicalUrl,
       },
-      description: settings.tagline,
+      description: tagline,
       email: settings.contactEmail,
       telephone: settings.phone,
       url: window.location.origin,
@@ -211,8 +221,8 @@ export function useDocumentHead({
       upsertJsonLd('article', {
         '@context': 'https://schema.org',
         '@type': 'ScholarlyArticle',
-        headline: article.headline,
-        description: article.description,
+        headline: cleanPublic(article.headline),
+        description: cleanPublic(article.description),
         datePublished: article.datePublished,
         url: canonicalUrl,
         ...(absoluteArticleImage ? { image: absoluteArticleImage } : {}),
@@ -223,7 +233,7 @@ export function useDocumentHead({
         },
         publisher: {
           '@type': 'EducationalOrganization',
-          name: `${settings.departmentName}, ${settings.universityName}`,
+          name: `${deptName}, ${settings.universityName}`,
         },
         mainEntityOfPage: {
           '@type': 'WebPage',
@@ -246,9 +256,9 @@ export function useDocumentHead({
         '@context': 'https://schema.org',
         '@type': 'Person',
         name: person.name,
-        jobTitle: person.jobTitle,
+        jobTitle: cleanPublic(person.jobTitle),
         url: canonicalUrl,
-        ...(person.description ? { description: person.description } : {}),
+        ...(person.description ? { description: cleanPublic(person.description) } : {}),
         ...(person.email ? { email: `mailto:${person.email}` } : {}),
         ...(person.telephone ? { telephone: person.telephone } : {}),
         ...(absolutePersonImage ? { image: absolutePersonImage } : {}),
@@ -258,7 +268,7 @@ export function useDocumentHead({
           : {}),
         worksFor: {
           '@type': 'EducationalOrganization',
-          name: settings.departmentName,
+          name: deptName,
           parentOrganization: {
             '@type': 'CollegeOrUniversity',
             name: settings.universityName,
@@ -269,21 +279,21 @@ export function useDocumentHead({
       upsertJsonLd('person', null);
     }
 
-    // Optional Schema.org Event structured data for departmental events
+    // Optional Schema.org Event structured data for upcoming events
     if (event) {
       upsertJsonLd('event', {
         '@context': 'https://schema.org',
         '@type': 'Event',
-        name: event.name,
+        name: cleanPublic(event.name),
         startDate: event.startDate,
         ...(event.endDate ? { endDate: event.endDate } : {}),
-        ...(event.description ? { description: event.description } : {}),
+        ...(event.description ? { description: cleanPublic(event.description) } : {}),
         url: event.url || canonicalUrl,
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
         eventStatus: 'https://schema.org/EventScheduled',
         location: {
           '@type': 'Place',
-          name: event.locationName || settings.universityName,
+          name: cleanPublic(event.locationName || settings.universityName),
           address: {
             '@type': 'PostalAddress',
             streetAddress: settings.address,
@@ -295,7 +305,7 @@ export function useDocumentHead({
         },
         organizer: {
           '@type': 'EducationalOrganization',
-          name: `${settings.departmentName}, ${settings.universityName}`,
+          name: `${deptName}, ${settings.universityName}`,
           url: window.location.origin,
         },
       });

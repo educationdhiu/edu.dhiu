@@ -1,6 +1,8 @@
 import {
   BookOpen,
   CalendarDays,
+  FileText,
+  FolderOpen,
   Home,
   Images,
   Mail,
@@ -57,9 +59,34 @@ const GUIDE_SECTIONS: GuideSection[] = [
     icon: Home,
     steps: [
       'Choose a section tab on the left (Hero & Stats, Spotlight, About & Pillars, Pull Quote, or any section introduction) and save each section independently.',
-      'Use "Gold Italic Highlighted Words" to emphasise one or two key phrases in serif section headings.',
+      'Upload or replace banner photographs directly inside Hero, Spotlight, and About tabs.',
+      'Use "Accent Italic Highlighted Words" to emphasise one or two key phrases in serif section headings.',
       'Open "Order & Visibility" to drag sections into a new order or temporarily hide a section without deleting its text.',
       'Use "Reset section" only if you wish to restore a section back to its original departmental copy.',
+    ],
+  },
+  {
+    title: 'Editing Departmental Pages & Structured Sections',
+    subtitle: 'About, Vision & Mission, Programs, Research, Contact & SEO headers',
+    to: '/admin/pages',
+    linkLabel: 'Open Page Manager',
+    icon: FileText,
+    steps: [
+      'Select any of the 10 departmental routes (About, Vision & Mission, Academic Programs, Faculty, Research, Journal, Updates, Gallery, Contact, or Home metadata) from the left index.',
+      'Update the eyebrow, page heading, subtitle, hero banner image, rich narrative essay, and add or reorder structured content cards.',
+      'Switch to the "Live Preview" tab before saving to review typography, imagery, and card hierarchy.',
+    ],
+  },
+  {
+    title: 'Managing Firebase Storage Media Library',
+    subtitle: 'Central vault for uploaded images across all folders',
+    to: '/admin/media',
+    linkLabel: 'Open Media Library',
+    icon: FolderOpen,
+    steps: [
+      'Browse assets across all seven Storage folders (home, pages, gallery, posts, faculty, updates, branding) or filter by category.',
+      'Drag and drop one or multiple optimized images directly into any target folder, preview them full-size, or copy their permanent Storage URLs.',
+      'Delete unused images safely with confirmation to keep departmental Storage clean.',
     ],
   },
   {

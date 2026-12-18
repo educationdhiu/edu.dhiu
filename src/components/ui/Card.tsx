@@ -24,7 +24,7 @@ export function Card({
     <div
       className={`rounded-2xl border border-border bg-surface shadow-[var(--shadow-subtle)] ${
         interactive
-          ? 'transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-[var(--shadow-elevated)]'
+          ? 'transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/55 hover:shadow-[var(--shadow-elevated)]'
           : ''
       } ${PADDING_CLASSES[padding]} ${className}`}
       {...props}

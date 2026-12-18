@@ -428,6 +428,8 @@ service cloud.firestore {
           'location',
           'shortDescription',
           'description',
+          'coverImage',
+          'coverAlt',
           'link',
           'officialNotice',
           'pinned',
@@ -445,12 +447,70 @@ service cloud.firestore {
         && isBoundedString(data.location, 0, 200)
         && (!('shortDescription' in data) || isBoundedString(data.shortDescription, 0, 400))
         && isBoundedString(data.description, 1, 12000)
+        && (!('coverImage' in data) || isBoundedString(data.coverImage, 0, 500))
+        && (!('coverAlt' in data) || isBoundedString(data.coverAlt, 0, 240))
         && isBoundedString(data.link, 0, 500)
         && (!('officialNotice' in data) || data.officialNotice is bool)
         && (!('pinned' in data) || data.pinned is bool)
         && data.status in ['draft', 'published']
         && (!('viewCount' in data) || (data.viewCount is int && data.viewCount >= 0 && data.viewCount <= 10000000))
         && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPageSectionItem(item) {
+      return item is map
+        && item.keys().hasAll(['id', 'title', 'description'])
+        && item.keys().hasOnly(['id', 'title', 'subtitle', 'description', 'badge', 'link'])
+        && isBoundedString(item.id, 1, 64)
+        && isBoundedString(item.title, 1, 180)
+        && (!('subtitle' in item) || isBoundedString(item.subtitle, 0, 160))
+        && isBoundedString(item.description, 1, 2000)
+        && (!('badge' in item) || isBoundedString(item.badge, 0, 60))
+        && (!('link' in item) || isBoundedString(item.link, 0, 500));
+    }
+
+    function isValidPageContent(data, pageId) {
+      return data.keys().hasAll(['slug', 'title', 'status', 'updatedAt'])
+        && data.keys().hasOnly([
+          'slug',
+          'eyebrow',
+          'title',
+          'subtitle',
+          'heroImage',
+          'heroAlt',
+          'body',
+          'items',
+          'ctaLabel',
+          'ctaHref',
+          'seoDescription',
+          'status',
+          'updatedAt'
+        ])
+        && data.slug == pageId
+        && data.slug in [
+          'home',
+          'about',
+          'vision-mission',
+          'programs',
+          'faculty',
+          'research',
+          'journal',
+          'updates',
+          'gallery',
+          'contact'
+        ]
+        && (!('eyebrow' in data) || isBoundedString(data.eyebrow, 0, 120))
+        && isBoundedString(data.title, 1, 200)
+        && (!('subtitle' in data) || isBoundedString(data.subtitle, 0, 600))
+        && (!('heroImage' in data) || isBoundedString(data.heroImage, 0, 500))
+        && (!('heroAlt' in data) || isBoundedString(data.heroAlt, 0, 240))
+        && (!('body' in data) || isBoundedString(data.body, 0, 50000))
+        && (!('items' in data) || (data.items is list && data.items.size() <= 20 && (data.items.size() == 0 || isValidPageSectionItem(data.items[0]))))
+        && (!('ctaLabel' in data) || isBoundedString(data.ctaLabel, 0, 80))
+        && (!('ctaHref' in data) || isBoundedString(data.ctaHref, 0, 500))
+        && (!('seoDescription' in data) || isBoundedString(data.seoDescription, 0, 320))
+        && data.status in ['draft', 'published']
         && data.updatedAt is timestamp;
     }
 
@@ -759,6 +819,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /pages/{pageId} {
+      allow get: if isValidId(pageId) && (isAdmin() || (resource != null && existing().status == 'published'));
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create, update: if isSignedIn()
+        && isValidId(pageId)
+        && isValidPageContent(incoming(), pageId)
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if isSignedIn() && isValidId(pageId) && isSuperAdmin();
+    }
+
     match /posts/{postId} {
       allow get: if isValidId(postId) && (isAdmin() || (resource != null && existing().status == 'published'));
       allow list: if existing().status == 'published' || isAdmin();
@@ -833,6 +904,8 @@ service cloud.firestore {
               'location',
               'shortDescription',
               'description',
+              'coverImage',
+              'coverAlt',
               'link',
               'officialNotice',
               'pinned',

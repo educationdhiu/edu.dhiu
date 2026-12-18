@@ -10,13 +10,22 @@ import {
   Container,
   FacultyPortrait,
   HighlightText,
+  ThemeEyebrow,
 } from '../components/ui';
-import { useDocumentHead, useFaculty, useHomeContent, useSiteSettings } from '../hooks';
+import {
+  useDocumentHead,
+  useFaculty,
+  usePageContent,
+  usePublicHomeContent,
+  usePublicSiteSettings,
+} from '../hooks';
+import { stripDepartmentPublicText } from '../lib/format';
 import { formatQualificationsSummary } from '../services/faculty';
 
 export function FacultyPage() {
-  const { data: settings } = useSiteSettings();
-  const { data: home } = useHomeContent();
+  const { data: settings } = usePublicSiteSettings();
+  const { data: home } = usePublicHomeContent();
+  const { page } = usePageContent('faculty');
   const { data: faculty, loading, error } = useFaculty();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -29,9 +38,13 @@ export function FacultyPage() {
     setSelectedInterest(searchParams.get('interest') ?? '');
   }, [searchParams]);
 
+  const pageTitle = page.title || home.facultySection.heading;
+  const pageEyebrow = page.eyebrow || home.facultySection.eyebrow;
+  const pageIntro = page.subtitle || home.facultySection.intro;
+
   useDocumentHead({
-    title: 'Faculty & Scholars',
-    description: home.facultySection.intro,
+    title: pageTitle || 'Faculty & Scholars',
+    description: page.seoDescription || pageIntro,
     settings,
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -117,19 +130,16 @@ export function FacultyPage() {
           />
 
           <div className="mt-6 max-w-3xl">
-            {home.facultySection.eyebrow ? (
-              <p className="font-sans text-xs font-medium tracking-[0.12em] uppercase text-accent-text">
-                {home.facultySection.eyebrow}
-              </p>
-            ) : null}
-            <h1 className="mt-2.5 font-serif text-3xl font-medium leading-[1.14] tracking-[-0.02em] text-ink sm:text-4xl lg:text-[2.75rem]">
+            {pageEyebrow ? <ThemeEyebrow label={pageEyebrow} /> : null}
+            <h1 className="mt-3 font-serif text-3xl font-bold leading-[1.14] tracking-[-0.02em] text-primary sm:text-4xl lg:text-[2.75rem]">
               <HighlightText
-                text={home.facultySection.heading}
+                text={pageTitle}
                 highlightedWords={home.facultySection.highlightedWords}
+                highlightClassName="italic text-accent-text"
               />
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
-              {home.facultySection.intro}
+              {pageIntro}
             </p>
           </div>
         </Container>
@@ -181,10 +191,10 @@ export function FacultyPage() {
                   <button
                     type="button"
                     onClick={() => handleInterestSelect('')}
-                    className={`rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       !selectedInterest
-                        ? 'border-primary bg-primary text-white'
-                        : 'border-border bg-surface text-muted hover:border-primary/40 hover:text-ink'
+                        ? 'border-primary bg-primary text-sand-soft'
+                        : 'border-border bg-surface text-muted hover:border-accent/50 hover:text-primary'
                     }`}
                   >
                     All Interests
@@ -196,10 +206,10 @@ export function FacultyPage() {
                         key={interest}
                         type="button"
                         onClick={() => handleInterestSelect(interest)}
-                        className={`rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors ${
+                        className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                           active
-                            ? 'border-primary bg-primary text-white'
-                            : 'border-border bg-surface text-muted hover:border-primary/40 hover:text-ink'
+                            ? 'border-primary bg-primary text-sand-soft'
+                            : 'border-border bg-surface text-muted hover:border-accent/50 hover:text-primary'
                         }`}
                       >
                         {interest}
@@ -233,7 +243,7 @@ export function FacultyPage() {
               <p className="mx-auto mt-2 max-w-md text-sm text-muted">
                 {hasActiveFilters
                   ? 'Try clearing your search keyword or selecting another research interest.'
-                  : 'Department faculty profiles will appear here once published by the office.'}
+                  : 'Faculty profiles will appear here once published by the academic office.'}
               </p>
               {hasActiveFilters ? (
                 <div className="mt-6">
@@ -270,12 +280,12 @@ export function FacultyPage() {
                         member.departmentRole.toLowerCase() !==
                           member.designation.toLowerCase() ? (
                           <Badge tone="accent" className="mb-2">
-                            {member.departmentRole}
+                            {stripDepartmentPublicText(member.departmentRole)}
                           </Badge>
                         ) : null}
 
                         <p className="font-sans text-xs font-medium tracking-[0.06em] uppercase text-accent-text">
-                          {member.designation}
+                          {stripDepartmentPublicText(member.designation)}
                         </p>
 
                         <h2 className="mt-1.5 font-serif text-2xl font-medium leading-snug text-ink">
@@ -289,13 +299,13 @@ export function FacultyPage() {
 
                         {qualificationsLine ? (
                           <p className="mt-1.5 text-xs leading-relaxed text-muted">
-                            {qualificationsLine}
+                            {stripDepartmentPublicText(qualificationsLine)}
                           </p>
                         ) : null}
 
                         {member.shortBio ? (
                           <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted">
-                            {member.shortBio}
+                            {stripDepartmentPublicText(member.shortBio)}
                           </p>
                         ) : null}
 

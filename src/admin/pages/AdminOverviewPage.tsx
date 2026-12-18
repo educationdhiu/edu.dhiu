@@ -6,17 +6,29 @@ import {
   Database,
   Eye,
   FileEdit,
+  FileText,
+  FolderOpen,
+  GraduationCap,
   ImagePlus,
   Mail,
   Plus,
   UserPlus,
+  Users,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Skeleton } from '../../components/ui';
-import { useAuditLogs, useAuth, useMessages, usePosts, useUpdates } from '../../hooks';
+import {
+  useAuditLogs,
+  useAuth,
+  useFaculty,
+  useMessages,
+  usePages,
+  usePosts,
+  useUpdates,
+} from '../../hooks';
 import { formatAcademicDate, getTodayIsoDate } from '../../lib/format';
-import type { AuditAction } from '../../types';
+import { DEPARTMENT_PAGE_IDS, type AuditAction } from '../../types';
 import { StatusBadge } from '../components/StatusBadge';
 
 const ACTION_LABELS: Record<AuditAction, string> = {
@@ -60,11 +72,14 @@ export function AdminOverviewPage() {
   const { isSuperAdmin, can, runSeed, seeding, seedSummary } = useAuth();
   const { data: posts, loading: postsLoading } = usePosts({ includeDrafts: true });
   const { data: updates, loading: updatesLoading } = useUpdates({ includeDrafts: true });
+  const { data: faculty, loading: facultyLoading } = useFaculty({ includeHidden: true });
+  const { pages, loading: pagesLoading } = usePages({ includeDrafts: true });
   const { unreadCount, loading: messagesLoading } = useMessages();
   const { data: auditLogs, loading: logsLoading } = useAuditLogs(8);
   const [seedFeedback, setSeedFeedback] = useState<string | null>(null);
 
-  const statsLoading = postsLoading || updatesLoading || messagesLoading;
+  const statsLoading =
+    postsLoading || updatesLoading || facultyLoading || pagesLoading || messagesLoading;
   const today = getTodayIsoDate();
 
   const metrics = useMemo(() => {
@@ -76,16 +91,30 @@ export function AdminOverviewPage() {
     ).length;
     const totalPostViews = posts.reduce((sum, p) => sum + (p.viewCount || 0), 0);
     const totalUpdateViews = updates.reduce((sum, u) => sum + (u.viewCount || 0), 0);
+    const visibleFaculty = faculty.filter((f) => f.visible).length;
+    const facultyPublications = faculty.reduce(
+      (sum, f) => sum + (f.publications?.length || 0),
+      0,
+    );
+    const publishedPages =
+      pages.length > 0
+        ? pages.filter((p) => p.status === 'published').length
+        : DEPARTMENT_PAGE_IDS.length;
 
     return {
+      totalPages: DEPARTMENT_PAGE_IDS.length,
+      publishedPages,
+      facultyCount: faculty.length,
+      visibleFaculty,
       publishedPosts,
+      totalPublications: publishedPosts + facultyPublications,
       drafts: draftPosts + draftUpdates,
       draftBreakdown: `${draftPosts} journal · ${draftUpdates} updates`,
       upcomingEvents,
       unreadMessages: unreadCount,
       totalViews: totalPostViews + totalUpdateViews,
     };
-  }, [posts, updates, unreadCount, today]);
+  }, [posts, updates, faculty, pages, unreadCount, today]);
 
   const draftItems = useMemo(() => {
     return [
@@ -184,17 +213,24 @@ export function AdminOverviewPage() {
 
   const summaryCards = [
     {
-      label: 'Published Posts',
-      value: metrics.publishedPosts,
-      sublabel: 'Live in Journal',
-      icon: BookOpen,
-      to: '/admin/journal',
+      label: 'Total Pages',
+      value: metrics.totalPages,
+      sublabel: `${metrics.publishedPages} live · editable via CMS`,
+      icon: FileText,
+      to: '/admin/pages',
     },
     {
-      label: 'Drafts',
-      value: metrics.drafts,
-      sublabel: metrics.draftBreakdown,
-      icon: FileEdit,
+      label: 'Faculty Members',
+      value: metrics.facultyCount,
+      sublabel: `${metrics.visibleFaculty} visible on public site`,
+      icon: Users,
+      to: '/admin/faculty',
+    },
+    {
+      label: 'Total Publications',
+      value: metrics.totalPublications,
+      sublabel: `${metrics.publishedPosts} journal · faculty papers`,
+      icon: GraduationCap,
       to: '/admin/journal',
     },
     {
@@ -203,6 +239,20 @@ export function AdminOverviewPage() {
       sublabel: 'Scheduled from today',
       icon: CalendarDays,
       to: '/admin/updates',
+    },
+    {
+      label: 'Published Posts',
+      value: metrics.publishedPosts,
+      sublabel: 'Live in Journal',
+      icon: BookOpen,
+      to: '/admin/journal',
+    },
+    {
+      label: 'Working Drafts',
+      value: metrics.drafts,
+      sublabel: metrics.draftBreakdown,
+      icon: FileEdit,
+      to: '/admin/journal',
     },
     {
       label: 'Unread Messages',
@@ -223,8 +273,10 @@ export function AdminOverviewPage() {
   const quickActions = [
     { label: 'New post', to: '/admin/journal?new=1', icon: Plus },
     { label: 'New event', to: '/admin/updates?new=1&kind=event', icon: CalendarDays },
+    { label: 'Edit pages', to: '/admin/pages', icon: FileText },
+    { label: 'Media library', to: '/admin/media', icon: FolderOpen },
     { label: 'Add faculty', to: '/admin/faculty?new=1', icon: UserPlus },
-    { label: 'Upload image', to: '/admin/gallery?new=1', icon: ImagePlus },
+    { label: 'Upload gallery', to: '/admin/gallery?new=1', icon: ImagePlus },
   ];
 
   return (
@@ -287,10 +339,10 @@ export function AdminOverviewPage() {
       ) : null}
 
       {/* Summary Metric Cards */}
-      <section aria-label="Department statistics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <section aria-label="Department statistics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {statsLoading
-          ? Array.from({ length: 5 }).map((_, idx) => (
-              <div key={idx} className="rounded-sm border border-border bg-surface p-5">
+          ? Array.from({ length: 8 }).map((_, idx) => (
+              <div key={idx} className="rounded-xl border border-border bg-surface p-5">
                 <Skeleton className="h-3 w-24" />
                 <Skeleton className="mt-4 h-7 w-16" />
                 <Skeleton className="mt-3 h-3 w-28" />

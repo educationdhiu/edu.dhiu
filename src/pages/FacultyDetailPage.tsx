@@ -24,13 +24,15 @@ import {
   useFaculty,
   useFacultyBySlug,
   usePosts,
-  useSiteSettings,
+  usePublicSiteSettings,
 } from '../hooks';
 import {
   calculateReadingTimeMinutes,
   capitalizeLabel,
   formatAcademicDate,
   sanitizeRichHtml,
+  stripDepartmentPublicHtml,
+  stripDepartmentPublicText,
   stripHtmlToText,
 } from '../lib/format';
 import { formatQualificationsSummary } from '../services/faculty';
@@ -42,7 +44,7 @@ function isSafeExternalUrl(url: string): boolean {
 
 export function FacultyDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { data: settings } = useSiteSettings();
+  const { data: settings } = usePublicSiteSettings();
   const { data: member, loading, error } = useFacultyBySlug(slug);
   const { data: allFaculty } = useFaculty();
   const { data: allPosts } = usePosts();
@@ -82,12 +84,15 @@ export function FacultyDetailPage() {
   }, [allPosts, member]);
 
   const sanitizedBio = useMemo(
-    () => (member && stripHtmlToText(member.biography) ? sanitizeRichHtml(member.biography) : ''),
+    () =>
+      member && stripHtmlToText(member.biography)
+        ? stripDepartmentPublicHtml(sanitizeRichHtml(member.biography))
+        : '',
     [member],
   );
 
   const qualificationsSummary = useMemo(
-    () => (member ? formatQualificationsSummary(member.qualifications) : ''),
+    () => (member ? stripDepartmentPublicText(formatQualificationsSummary(member.qualifications)) : ''),
     [member],
   );
 
@@ -96,8 +101,12 @@ export function FacultyDetailPage() {
     [member],
   );
 
+  const cleanDesignation = member ? stripDepartmentPublicText(member.designation) : '';
+  const cleanRole = member?.departmentRole ? stripDepartmentPublicText(member.departmentRole) : '';
+  const cleanShortBio = member?.shortBio ? stripDepartmentPublicText(member.shortBio) : '';
+
   const metaDescription = member
-    ? member.shortBio || stripHtmlToText(member.biography).slice(0, 160)
+    ? cleanShortBio || stripDepartmentPublicText(stripHtmlToText(member.biography)).slice(0, 160)
     : undefined;
 
   useDocumentHead({
@@ -110,7 +119,7 @@ export function FacultyDetailPage() {
     person: member
       ? {
           name: member.name,
-          jobTitle: member.designation,
+          jobTitle: cleanDesignation,
           description: metaDescription,
           email: member.email || undefined,
           telephone: member.phone || undefined,
@@ -228,15 +237,14 @@ export function FacultyDetailPage() {
 
             {/* Identity, Qualifications, Contact, External Links */}
             <div className="md:col-span-8 lg:col-span-9">
-              {member.departmentRole &&
-              member.departmentRole.toLowerCase() !== member.designation.toLowerCase() ? (
+              {cleanRole && cleanRole.toLowerCase() !== cleanDesignation.toLowerCase() ? (
                 <Badge tone="accent" className="mb-3">
-                  {member.departmentRole}
+                  {cleanRole}
                 </Badge>
               ) : null}
 
               <p className="font-sans text-xs font-medium tracking-[0.12em] uppercase text-accent-text">
-                {member.designation}
+                {cleanDesignation}
               </p>
 
               <h1 className="mt-2 font-serif text-3xl font-medium leading-[1.14] tracking-[-0.02em] text-ink sm:text-4xl lg:text-[2.65rem]">
@@ -253,9 +261,9 @@ export function FacultyDetailPage() {
                 </p>
               ) : null}
 
-              {member.shortBio ? (
+              {cleanShortBio ? (
                 <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/85 sm:text-[15px]">
-                  {member.shortBio}
+                  {cleanShortBio}
                 </p>
               ) : null}
 
@@ -511,7 +519,7 @@ export function FacultyDetailPage() {
                   <div className="flex items-end justify-between gap-4">
                     <div>
                       <p className="font-sans text-[11px] font-medium tracking-[0.12em] uppercase text-accent-text">
-                        Departmental Publication
+                        Scholarly Publication
                       </p>
                       <h2
                         id="faculty-journal-heading"
@@ -539,10 +547,10 @@ export function FacultyDetailPage() {
                             </span>
                           </div>
                           <h3 className="mt-2 font-serif text-xl font-medium leading-snug text-ink transition-colors group-hover:text-primary">
-                            {post.title}
+                            {stripDepartmentPublicText(post.title)}
                           </h3>
                           <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">
-                            {post.excerpt}
+                            {stripDepartmentPublicText(post.excerpt)}
                           </p>
                           <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary group-hover:text-accent-text">
                             <span>Read publication</span>
@@ -635,7 +643,7 @@ export function FacultyDetailPage() {
                         />
                         <div>
                           <dt className="text-[11px] font-medium tracking-[0.08em] uppercase text-muted">
-                            Department Office
+                            Academic Office
                           </dt>
                           <dd className="mt-0.5 text-xs leading-relaxed text-muted">
                             {settings.address}

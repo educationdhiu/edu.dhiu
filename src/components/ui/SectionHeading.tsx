@@ -45,8 +45,8 @@ export function SectionHeading({
           </div>
         ) : null}
         <HeadingTag
-          className={`font-serif font-bold tracking-[-0.025em] ${
-            dark ? 'text-white' : 'text-ink'
+          className={`font-serif font-bold tracking-[-0.02em] ${
+            dark ? 'text-sand-soft' : 'text-primary'
           } ${headingSize}`}
         >
           {title}
@@ -54,7 +54,7 @@ export function SectionHeading({
         {description ? (
           <p
             className={`mt-3 text-sm sm:text-base leading-relaxed ${
-              dark ? 'text-white/75' : 'text-muted'
+              dark ? 'text-sand/85' : 'text-muted'
             }`}
           >
             {description}

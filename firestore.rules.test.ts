@@ -664,6 +664,39 @@ async function runSuite(): Promise<void> {
   await expectAllow('Superadmin can remove another admin document', () =>
     reqDelete(PERSONAS.superadmin, 'admins/new-editor-uid'),
   );
+  await expectAllow('Editor can create or update a department page document', () =>
+    reqCommitWrite(
+      PERSONAS.editor,
+      'pages/about',
+      {
+        slug: str('about'),
+        eyebrow: str('About DELM'),
+        title: str('Cultivating Ethical Pedagogy'),
+        subtitle: str('Department overview'),
+        heroImage: str('/src/assets/images/dhiu_courtyard_study_1795841017150.jpg'),
+        heroAlt: str('Study courtyard'),
+        body: str('<p>Scholarly overview</p>'),
+        items: { arrayValue: { values: [] } },
+        ctaLabel: str('Faculty'),
+        ctaHref: str('/faculty'),
+        seoDescription: str('About DELM DHIU'),
+        status: str('published'),
+      },
+      { exists: false, serverTimestamps: ['updatedAt'] },
+    ),
+  );
+  await expectDeny('Anonymous visitor CANNOT write to /pages', () =>
+    reqCommitWrite(
+      PERSONAS.anon,
+      'pages/about',
+      {
+        slug: str('about'),
+        title: str('Tampered'),
+        status: str('published'),
+      },
+      { exists: false, serverTimestamps: ['updatedAt'] },
+    ),
+  );
 
   const failed = results.filter((r) => !r.passed);
   for (const r of results) {

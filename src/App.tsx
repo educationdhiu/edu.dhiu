@@ -5,6 +5,12 @@ import { Container, ErrorBoundary, Skeleton } from './components/ui';
 import { AuthProvider, PublicDataProvider } from './hooks';
 import { HomePage } from './pages/HomePage';
 
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const VisionMissionPage = lazy(() => import('./pages/VisionMissionPage'));
+const ProgramsPage = lazy(() => import('./pages/ProgramsPage'));
+const ResearchPage = lazy(() => import('./pages/ResearchPage'));
+const GalleryPage = lazy(() => import('./pages/GalleryPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
 const UpdatesPage = lazy(() => import('./pages/UpdatesPage'));
 const UpdateDetailPage = lazy(() => import('./pages/UpdateDetailPage'));
 const JournalPage = lazy(() => import('./pages/JournalPage'));
@@ -45,6 +51,12 @@ export default function App() {
                 {/* Public Departmental Website */}
                 <Route element={<PublicLayout />}>
                   <Route path="/" element={<HomePage />} />
+                  <Route path="/about" element={<AboutPage />} />
+                  <Route path="/vision-mission" element={<VisionMissionPage />} />
+                  <Route path="/programs" element={<ProgramsPage />} />
+                  <Route path="/research" element={<ResearchPage />} />
+                  <Route path="/gallery" element={<GalleryPage />} />
+                  <Route path="/contact" element={<ContactPage />} />
                   <Route path="/updates" element={<UpdatesPage />} />
                   <Route path="/updates/:slug" element={<UpdateDetailPage />} />
                   <Route path="/journal" element={<JournalPage />} />

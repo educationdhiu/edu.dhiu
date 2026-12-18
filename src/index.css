@@ -2,54 +2,62 @@
 
 :root {
   color-scheme: light;
-  --color-primary: #1E3A2F;
-  --color-primary-hover: #152B22;
-  --color-primary-surface: #27473B;
-  --color-primary-soft: #EDF3F0;
-  --color-accent: #B4F000;
-  --color-accent-hover: #9FD600;
-  --color-accent-text: #4C6B00;
-  --color-accent-soft: #F1FAD6;
-  --color-bg: #F6F7F5;
-  --color-surface: #FFFFFF;
-  --color-ink: #111815;
-  --color-muted: #5C6963;
-  --color-border: #E4E8E5;
-  --color-success: #1E6B47;
-  --color-warning: #8A6100;
+  /* 60% Main Color: Navy Blue */
+  --color-primary: #14213D;
+  --color-primary-hover: #0D162B;
+  --color-primary-surface: #1C2E54;
+  --color-primary-soft: #E5E9F2;
+
+  /* 30% Secondary Color: Soft Cream */
+  --color-sand: #ECE2E2;
+  --color-sand-soft: #FAF6F6;
+  --color-bg: #F4EDED;
+  --color-surface: #FBF8F8;
+  --color-ink: #14213D;
+  --color-muted: #4A5568;
+  --color-border: #DFD2D2;
+
+  /* 10% Accent Color: Coral */
+  --color-accent: #FF6B5B;
+  --color-accent-hover: #E55242;
+  --color-accent-text: #B83225;
+  --color-accent-soft: #FFEAE7;
+  --color-accent-light: #FF887B;
+
+  /* Semantic feedback */
+  --color-success: #1F6B45;
+  --color-warning: #92600A;
   --color-danger: #B42318;
-  --shadow-subtle: 0 2px 10px -2px rgba(17, 24, 21, 0.05);
-  --shadow-elevated: 0 14px 32px -10px rgba(30, 58, 47, 0.14);
+
+  --shadow-subtle: 0 4px 16px -4px rgba(20, 33, 61, 0.08);
+  --shadow-elevated: 0 18px 38px -12px rgba(20, 33, 61, 0.16);
 }
 
 @theme {
-  --color-primary: #1E3A2F;
-  --color-primary-hover: #152B22;
-  --color-primary-surface: #27473B;
-  --color-primary-soft: #EDF3F0;
-  --color-accent: #B4F000;
-  --color-accent-hover: #9FD600;
-  --color-accent-text: #4C6B00;
-  --color-accent-soft: #F1FAD6;
-  --color-bg: #F6F7F5;
-  --color-surface: #FFFFFF;
-  --color-ink: #111815;
-  --color-muted: #5C6963;
-  --color-border: #E4E8E5;
-  --color-success: #1E6B47;
-  --color-warning: #8A6100;
+  --color-primary: #14213D;
+  --color-primary-hover: #0D162B;
+  --color-primary-surface: #1C2E54;
+  --color-primary-soft: #E5E9F2;
+  --color-sand: #ECE2E2;
+  --color-sand-soft: #FAF6F6;
+  --color-accent: #FF6B5B;
+  --color-accent-hover: #E55242;
+  --color-accent-text: #B83225;
+  --color-accent-soft: #FFEAE7;
+  --color-accent-light: #FF887B;
+  --color-bg: #F4EDED;
+  --color-surface: #FBF8F8;
+  --color-ink: #14213D;
+  --color-muted: #4A5568;
+  --color-border: #DFD2D2;
+  --color-success: #1F6B45;
+  --color-warning: #92600A;
   --color-danger: #B42318;
-  --font-serif: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", "Noto Sans Malayalam", "Noto Naskh Arabic", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @layer base {
-  html,
-  body {
-    overflow-x: clip;
-    max-width: 100%;
-  }
-
   html,
   body {
     background-color: var(--color-bg);
@@ -57,6 +65,7 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     overflow-x: clip;
+    max-width: 100%;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -79,36 +88,36 @@
   h4 {
     font-family: var(--font-serif);
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 }
 
-/* Signature diagonal hatch trim for dark forest-green bands */
+/* Signature diagonal hatch trim for Navy Blue architectural bands */
 .theme-hatch-strip {
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(255, 255, 255, 0.09) 0px,
-    rgba(255, 255, 255, 0.09) 1px,
+    rgba(244, 237, 237, 0.14) 0px,
+    rgba(244, 237, 237, 0.14) 1px,
     transparent 1px,
     transparent 10px
   );
 }
 
-/* Subtle geometric dot cluster accent for light canvas sections */
+/* Subtle geometric dot cluster accent for Soft Cream surfaces */
 .theme-dot-pattern {
-  background-image: radial-gradient(rgba(30, 58, 47, 0.14) 1.5px, transparent 1.5px);
+  background-image: radial-gradient(rgba(20, 33, 61, 0.14) 1.5px, transparent 1.5px);
   background-size: 16px 16px;
 }
 
 .scholarly-prose {
   color: var(--color-ink);
   font-size: 1.0625rem;
-  line-height: 1.8;
+  line-height: 1.82;
 }
 
 .scholarly-prose p + p {
@@ -119,7 +128,7 @@
 .scholarly-prose h3,
 .scholarly-prose h4 {
   font-family: var(--font-serif);
-  color: var(--color-ink);
+  color: var(--color-primary);
   font-weight: 700;
   scroll-margin-top: 6rem;
 }
@@ -127,41 +136,43 @@
 .scholarly-prose h2 {
   margin-top: 2.5rem;
   margin-bottom: 0.9rem;
-  font-size: 1.625rem;
+  font-size: 1.65rem;
   line-height: 1.25;
 }
 
 .scholarly-prose h3 {
   margin-top: 2rem;
   margin-bottom: 0.75rem;
-  font-size: 1.25rem;
+  font-size: 1.275rem;
   line-height: 1.35;
 }
 
 .scholarly-prose blockquote {
   margin: 2rem 0;
-  padding: 1.25rem 1.5rem;
+  padding: 1.4rem 1.6rem;
   border-radius: 1rem;
   border: 1px solid var(--color-border);
-  background-color: var(--color-primary-soft);
+  box-shadow: inset 0 2px 0 0 var(--color-accent);
+  background-color: var(--color-sand-soft);
   font-family: var(--font-serif);
   font-size: 1.125rem;
+  font-style: italic;
   font-weight: 500;
-  line-height: 1.65;
+  line-height: 1.68;
   color: var(--color-primary);
 }
 
 .scholarly-prose a {
-  color: var(--color-primary);
-  font-weight: 500;
+  color: var(--color-accent-text);
+  font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--color-accent-hover);
+  text-decoration-color: var(--color-accent);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
 
 .scholarly-prose a:hover {
-  color: var(--color-accent-text);
+  color: var(--color-primary);
 }
 
 .scholarly-prose ul,
@@ -221,7 +232,7 @@
   font-weight: 600;
   font-size: 0.8125rem;
   color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+  background-color: var(--color-sand);
 }
 
 .scholarly-prose tbody tr:last-child td {

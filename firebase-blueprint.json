@@ -153,6 +153,8 @@
         "location": { "type": "string", "maxLength": 200 },
         "shortDescription": { "type": "string", "maxLength": 400 },
         "description": { "type": "string", "minLength": 1, "maxLength": 12000 },
+        "coverImage": { "type": "string", "maxLength": 500 },
+        "coverAlt": { "type": "string", "maxLength": 240 },
         "link": { "type": "string", "maxLength": 500 },
         "officialNotice": { "type": "boolean" },
         "pinned": { "type": "boolean" },
@@ -341,6 +343,41 @@
         "summary",
         "createdAt"
       ]
+    },
+    "DepartmentPage": {
+      "title": "DepartmentPage",
+      "description": "Dynamic institutional sub-page content, hero imagery, structured section blocks, and SEO copy.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "enum": [
+            "home",
+            "about",
+            "vision-mission",
+            "programs",
+            "faculty",
+            "research",
+            "journal",
+            "updates",
+            "gallery",
+            "contact"
+          ]
+        },
+        "eyebrow": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 600 },
+        "heroImage": { "type": "string", "maxLength": 500 },
+        "heroAlt": { "type": "string", "maxLength": 240 },
+        "body": { "type": "string", "maxLength": 50000 },
+        "items": { "type": "array" },
+        "ctaLabel": { "type": "string", "maxLength": 80 },
+        "ctaHref": { "type": "string", "maxLength": 500 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "title", "status", "updatedAt"]
     }
   },
   "firestore": {
@@ -351,6 +388,10 @@
     "/homeContent/{docId}": {
       "schema": { "$ref": "#/entities/HomeContent" },
       "description": "Singleton landing page content stored at /homeContent/default."
+    },
+    "/pages/{pageId}": {
+      "schema": { "$ref": "#/entities/DepartmentPage" },
+      "description": "Admin-editable department public pages keyed by slug."
     },
     "/posts/{postId}": {
       "schema": { "$ref": "#/entities/Post" },

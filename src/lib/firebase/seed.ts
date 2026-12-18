@@ -19,6 +19,7 @@ import {
   SEED_FACULTY,
   SEED_GALLERY,
   SEED_HOME_CONTENT,
+  SEED_PAGES,
   SEED_POSTS,
   SEED_SITE_SETTINGS,
   SEED_UPDATES,
@@ -137,11 +138,12 @@ export async function seedFirestoreIfEmpty(
       createdCount += 1;
     }
 
-    const [facultyCheck, postsCheck, updatesCheck, galleryCheck] = await Promise.all([
+    const [facultyCheck, postsCheck, updatesCheck, galleryCheck, pagesCheck] = await Promise.all([
       getDocs(query(collection(db, 'faculty'), limit(1))),
       getDocs(query(collection(db, 'posts'), limit(1))),
       getDocs(query(collection(db, 'updates'), limit(1))),
       getDocs(query(collection(db, 'gallery'), limit(1))),
+      getDocs(query(collection(db, 'pages'), limit(1))),
     ]);
 
     if (facultyCheck.empty) {
@@ -190,6 +192,16 @@ export async function seedFirestoreIfEmpty(
       }
     }
 
+    if (pagesCheck.empty) {
+      for (const page of SEED_PAGES) {
+        batch.set(doc(db, 'pages', page.id), {
+          ...page.data,
+          updatedAt: serverTimestamp(),
+        });
+        createdCount += 1;
+      }
+    }
+
     if (createdCount > 0) {
       await batch.commit();
       return {
@@ -212,6 +224,7 @@ export async function seedFirestoreIfEmpty(
 export interface CollectionInventory {
   siteSettings: boolean;
   homeContent: boolean;
+  pages: number;
   posts: number;
   updates: number;
   gallery: number;
@@ -225,6 +238,7 @@ export async function fetchCollectionInventory(): Promise<CollectionInventory> {
     const [
       settingsSnap,
       homeSnap,
+      pagesSnap,
       postsSnap,
       updatesSnap,
       gallerySnap,
@@ -234,6 +248,7 @@ export async function fetchCollectionInventory(): Promise<CollectionInventory> {
     ] = await Promise.all([
       getDoc(doc(db, 'siteSettings', 'default')),
       getDoc(doc(db, 'homeContent', 'default')),
+      getDocs(collection(db, 'pages')),
       getDocs(collection(db, 'posts')),
       getDocs(collection(db, 'updates')),
       getDocs(collection(db, 'gallery')),
@@ -245,6 +260,7 @@ export async function fetchCollectionInventory(): Promise<CollectionInventory> {
     return {
       siteSettings: settingsSnap.exists(),
       homeContent: homeSnap.exists(),
+      pages: pagesSnap.size,
       posts: postsSnap.size,
       updates: updatesSnap.size,
       gallery: gallerySnap.size,

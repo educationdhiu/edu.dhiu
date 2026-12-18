@@ -10,10 +10,10 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Fragment } from 'react';
+import { SEED_HOME_CONTENT } from '../../lib/firebase/seedData';
 import type { HomeContent, PillarIconName } from '../../types';
 import {
-  Badge,
-  Card,
+  AnimatedCounter,
   Container,
   HighlightText,
   MediaFrame,
@@ -28,7 +28,7 @@ interface AboutSectionProps {
   loading: boolean;
 }
 
-const PILLAR_ICON_MAP: Record<PillarIconName, LucideIcon> = {
+const PILLAR_ICONS: Record<PillarIconName, LucideIcon> = {
   compass: Compass,
   book: BookOpen,
   layers: Layers,
@@ -39,18 +39,12 @@ const PILLAR_ICON_MAP: Record<PillarIconName, LucideIcon> = {
   heart: Heart,
 };
 
-const PILLAR_ID_FALLBACK_ICONS: Record<string, LucideIcon> = {
-  vision: Compass,
-  'academic-focus': BookOpen,
-  approach: Layers,
-  mission: Target,
-};
-
-const FALLBACK_ICON_LIST: LucideIcon[] = [Compass, BookOpen, Layers, Target];
+const DEFAULT_ICON_ORDER: PillarIconName[] = ['compass', 'book', 'layers', 'target'];
 
 export function AboutSection({ home, loading }: AboutSectionProps) {
-  const { about, pillars, pullQuote, hero } = home;
+  const { about, pullQuote, hero } = home;
   const stats = hero.stats ?? [];
+  const pillars = home.pillars && home.pillars.length > 0 ? home.pillars : SEED_HOME_CONTENT.pillars;
 
   return (
     <section
@@ -66,30 +60,33 @@ export function AboutSection({ home, loading }: AboutSectionProps) {
               <Skeleton className="mx-auto h-10 w-full" />
               <Skeleton className="mx-auto h-5 w-5/6" />
             </div>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-52 w-full rounded-2xl" />
-              ))}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <Skeleton className="h-56 w-full rounded-2xl lg:col-span-5" />
+              <Skeleton className="h-56 w-full rounded-2xl lg:col-span-7" />
+            </div>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <Skeleton className="h-56 w-full rounded-2xl" />
+              <Skeleton className="h-56 w-full rounded-2xl" />
+              <Skeleton className="h-56 w-full rounded-2xl" />
+              <Skeleton className="h-56 w-full rounded-2xl" />
             </div>
           </div>
         ) : (
           <ScrollReveal>
-            {/* Centered Reference-Style Section Header */}
             <div className="mx-auto max-w-2xl text-center">
               {about.eyebrow ? <ThemeEyebrow label={about.eyebrow} centered /> : null}
               <h2
                 id="about-heading"
-                className="mt-3 font-serif text-3xl font-bold leading-[1.15] tracking-[-0.025em] text-ink sm:text-4xl"
+                className="mt-3 font-serif text-3xl font-bold leading-[1.15] tracking-[-0.02em] text-primary sm:text-4xl"
               >
                 <HighlightText
                   text={about.heading}
                   highlightedWords={about.highlightedWords}
-                  highlightClassName="not-italic text-primary"
+                  highlightClassName="italic text-accent-text"
                 />
               </h2>
             </div>
 
-            {/* 2-Column Editorial Overview (Image if present + Lead/Body) */}
             <div className="mt-12 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
               {about.image ? (
                 <div className="lg:col-span-5">
@@ -126,7 +123,7 @@ export function AboutSection({ home, loading }: AboutSectionProps) {
                     {about.lead}
                   </p>
                   <p
-                    className={`text-sm leading-[1.8] text-muted sm:text-base ${
+                    className={`text-sm leading-[1.82] text-muted sm:text-base ${
                       about.image ? '' : 'lg:col-span-7'
                     }`}
                   >
@@ -136,84 +133,103 @@ export function AboutSection({ home, loading }: AboutSectionProps) {
               </div>
             </div>
 
-            {/* Four equal-height modern pillar cards */}
             {pillars.length > 0 ? (
-              <div className="mt-12 grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {pillars.map((pillar, index) => {
-                  const Icon =
-                    (pillar.icon ? PILLAR_ICON_MAP[pillar.icon] : undefined) ??
-                    PILLAR_ID_FALLBACK_ICONS[pillar.id] ??
-                    FALLBACK_ICON_LIST[index % FALLBACK_ICON_LIST.length];
+              <div
+                aria-label="Core academic pillars"
+                className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+              >
+                {pillars.map((pillar, idx) => {
+                  const iconKey =
+                    pillar.icon ?? DEFAULT_ICON_ORDER[idx % DEFAULT_ICON_ORDER.length];
+                  const Icon = PILLAR_ICONS[iconKey] ?? Compass;
+                  const badgeNumber = String(idx + 1).padStart(2, '0');
 
                   return (
-                    <Card
-                      key={pillar.id}
-                      interactive
-                      className="flex h-full flex-col justify-between bg-bg/60"
+                    <article
+                      key={pillar.id || badgeNumber}
+                      className="group flex h-full flex-col rounded-2xl border border-border bg-bg/75 p-6 shadow-[var(--shadow-subtle)] transition-all duration-300 hover:-translate-y-1 hover:border-accent/60 hover:bg-surface hover:shadow-[var(--shadow-elevated)]"
                     >
-                      <div>
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent font-serif text-xs font-bold tabular-nums text-ink">
-                            {String(index + 1).padStart(2, '0')}
-                          </span>
-                          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-accent">
-                            <Icon className="h-4 w-4" aria-hidden="true" />
-                          </span>
-                        </div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-accent-light shadow-sm transition-colors duration-200 group-hover:bg-accent group-hover:text-primary"
+                        >
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        <span className="inline-flex h-7 min-w-8 items-center justify-center rounded-full border border-border bg-surface px-2.5 font-serif text-xs font-bold tabular-nums text-primary transition-colors duration-200 group-hover:border-accent/50 group-hover:text-accent-text">
+                          {badgeNumber}
+                        </span>
+                      </div>
 
-                        <h3 className="mt-5 font-serif text-lg font-bold text-ink">
+                      <div className="mt-5 flex-1">
+                        <h3 className="font-serif text-lg font-bold leading-snug tracking-[-0.01em] text-primary">
                           {pillar.title}
                         </h3>
-
                         <p className="mt-2.5 text-sm leading-relaxed text-muted">
                           {pillar.description}
                         </p>
                       </div>
 
-                      <div className="mt-6 pt-3">
-                        <Badge tone="primary">{pillar.tag}</Badge>
-                      </div>
-                    </Card>
+                      {pillar.tag ? (
+                        <div className="mt-6 flex items-center justify-between border-t border-border/80 pt-3.5">
+                          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-accent-text">
+                            {pillar.tag}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="h-1.5 w-1.5 rounded-full bg-accent transition-transform duration-200 group-hover:scale-125"
+                          />
+                        </div>
+                      ) : null}
+                    </article>
                   );
                 })}
               </div>
             ) : null}
 
-            {/* Signature 4-Column Bold Metrics Strip with Geometric Lime/Forest Dividers */}
             {stats.length > 0 ? (
               <dl className="mt-14 grid grid-cols-2 items-center gap-y-8 border-t border-border pt-12 lg:flex lg:items-center lg:justify-between lg:gap-4">
-                {stats.map((stat, idx) => (
-                  <Fragment key={stat.label}>
-                    <div className="px-2 text-center lg:flex-1 lg:text-left">
-                      <dd className="font-serif text-3xl font-bold tracking-[-0.03em] tabular-nums text-ink sm:text-4xl">
-                        {stat.value}
-                      </dd>
-                      <dt className="mt-1.5 text-sm font-semibold text-primary">
-                        {stat.label}
-                      </dt>
-                      {stat.detail ? (
-                        <dd className="mt-0.5 text-xs leading-snug text-muted">{stat.detail}</dd>
+                {stats.map((stat, idx) => {
+                  const isStaticPillarNumber =
+                    stat.label.toLowerCase().includes('pillar') ||
+                    stat.value.trim() === '04' ||
+                    stat.value.trim() === '4';
+                  return (
+                    <Fragment key={stat.label}>
+                      <div className="px-2 text-center lg:flex-1 lg:text-left">
+                        <dd className="font-serif text-3xl font-bold tracking-[-0.02em] tabular-nums text-primary sm:text-4xl">
+                          {isStaticPillarNumber ? (
+                            <span>{stat.value}</span>
+                          ) : (
+                            <AnimatedCounter value={stat.value} />
+                          )}
+                        </dd>
+                        <dt className="mt-1.5 text-sm font-semibold text-accent-text">
+                          {stat.label}
+                        </dt>
+                        {stat.detail ? (
+                          <dd className="mt-0.5 text-xs leading-snug text-muted">{stat.detail}</dd>
+                        ) : null}
+                      </div>
+                      {idx < stats.length - 1 ? (
+                        <ThemeStatDivider className="hidden lg:flex" />
                       ) : null}
-                    </div>
-                    {idx < stats.length - 1 ? (
-                      <ThemeStatDivider className="hidden lg:flex" />
-                    ) : null}
-                  </Fragment>
-                ))}
+                    </Fragment>
+                  );
+                })}
               </dl>
             ) : null}
 
-            {/* Full-width Forest Green Pull Quote Card */}
             {pullQuote.text ? (
-              <figure className="mt-14 overflow-hidden rounded-3xl bg-primary px-6 py-10 text-center text-white sm:px-12 sm:py-12">
-                <blockquote className="mx-auto max-w-3xl font-serif text-xl font-medium leading-relaxed text-white sm:text-2xl">
+              <figure className="mt-14 overflow-hidden rounded-3xl bg-primary px-6 py-10 text-center text-sand-soft shadow-[var(--shadow-elevated)] sm:px-12 sm:py-12">
+                <blockquote className="mx-auto max-w-3xl font-serif text-xl font-medium italic leading-relaxed text-sand-soft sm:text-2xl">
                   &ldquo;{pullQuote.text}&rdquo;
                 </blockquote>
-                <figcaption className="mt-5 text-xs font-medium text-white/75">
-                  <span className="font-semibold text-accent">{pullQuote.attribution}</span>
+                <figcaption className="mt-5 text-xs font-medium text-sand/85">
+                  <span className="font-semibold text-accent-light">{pullQuote.attribution}</span>
                   {pullQuote.role ? (
                     <>
-                      <span className="mx-2 text-white/40" aria-hidden="true">&middot;</span>
+                      <span className="mx-2 text-sand/40" aria-hidden="true">&middot;</span>
                       <span>{pullQuote.role}</span>
                     </>
                   ) : null}

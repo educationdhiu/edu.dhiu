@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { sanitizeUrl } from '../../lib/format';
 import type { HomeContent, SiteSettings } from '../../types';
@@ -17,7 +18,14 @@ function isExternalHref(href: string): boolean {
 
 export function HeroSection({ home, settings, loading }: HeroSectionProps) {
   const prefersReducedMotion = useReducedMotion();
-  const { hero, spotlight, pillars } = home;
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const cardParallaxY = useTransform(scrollYProgress, [0, 1], [0, prefersReducedMotion ? 0 : 28]);
+
+  const { hero, spotlight } = home;
   const primaryHref =
     sanitizeUrl(hero.primaryButtonLink, { allowRelative: true, allowMailto: true, allowHash: true }) ||
     '/updates';
@@ -28,29 +36,24 @@ export function HeroSection({ home, settings, loading }: HeroSectionProps) {
     sanitizeUrl(spotlight.linkHref, { allowRelative: true, allowMailto: true, allowHash: true }) ||
     '/#about';
 
-  // Ribbon items derived strictly from Firestore pillars & spotlight (no hardcoded topics)
-  const ribbonItems =
-    pillars.length > 0
-      ? pillars.map((p) => p.title)
-      : [settings.departmentShortName, settings.universityName];
-
   return (
     <section
+      ref={sectionRef}
       id="hero"
       aria-labelledby="hero-heading"
-      className="relative flex flex-col justify-between overflow-x-clip bg-bg lg:min-h-[calc(100svh-100px)]"
+      className="relative flex flex-col justify-center overflow-x-clip border-b border-border bg-bg lg:min-h-[min(78svh,680px)]"
     >
-      {/* Subtle geometric dot accents matching the reference canvas */}
+      {/* Subtle geometric dot clusters over Soft Cream canvas */}
       <div
         aria-hidden="true"
         className="theme-dot-pattern pointer-events-none absolute left-1/2 top-3 hidden h-16 w-40 -translate-x-1/2 opacity-70 lg:block"
       />
       <div
         aria-hidden="true"
-        className="theme-dot-pattern pointer-events-none absolute bottom-14 left-10 hidden h-14 w-36 opacity-65 lg:block"
+        className="theme-dot-pattern pointer-events-none absolute bottom-10 left-10 hidden h-14 w-36 opacity-65 lg:block"
       />
 
-      <Container className="relative flex flex-1 items-center py-8 sm:py-10 lg:py-8">
+      <Container className="relative flex flex-1 items-center py-10 sm:py-14 lg:py-16">
         {loading ? (
           <div className="grid w-full grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-7">
@@ -69,23 +72,23 @@ export function HeroSection({ home, settings, loading }: HeroSectionProps) {
           </div>
         ) : (
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10"
           >
-            {/* Left column: Hero statement & CTAs */}
+            {/* Left column: Editorial statement & Coral primary CTA */}
             <div className="min-w-0 lg:col-span-7">
               <ThemeEyebrow label={hero.eyebrow || settings.departmentName} />
 
               <h1
                 id="hero-heading"
-                className="mt-3 font-serif text-3xl font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-4xl lg:text-[2.75rem] xl:text-[3.15rem]"
+                className="mt-3 font-serif text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-primary text-balance sm:text-4xl lg:text-[2.75rem] xl:text-[3.25rem]"
               >
                 <HighlightText
                   text={hero.headline}
                   highlightedWords={hero.highlightedWords}
-                  highlightClassName="not-italic text-primary"
+                  highlightClassName="italic text-accent-text underline decoration-accent/55 decoration-2 underline-offset-4"
                 />
               </h1>
 
@@ -93,55 +96,56 @@ export function HeroSection({ home, settings, loading }: HeroSectionProps) {
                 {hero.subtext}
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-5">
+              <div className="mt-6 flex flex-wrap items-center gap-4">
                 {isExternalHref(primaryHref) ? (
                   <ButtonAnchor
                     href={primaryHref}
                     target={primaryHref.startsWith('http') ? '_blank' : undefined}
                     rel={primaryHref.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    variant="primary"
+                    variant="secondary"
                     size="md"
                   >
                     <span>{hero.primaryButtonLabel}</span>
-                    <ArrowUpRight className="h-4 w-4 text-accent" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </ButtonAnchor>
                 ) : (
-                  <ButtonLink to={primaryHref} variant="primary" size="md">
+                  <ButtonLink to={primaryHref} variant="secondary" size="md">
                     <span>{hero.primaryButtonLabel}</span>
-                    <ArrowRight className="h-4 w-4 text-accent" aria-hidden="true" />
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </ButtonLink>
                 )}
 
                 {isExternalHref(secondaryHref) ? (
-                  <a
+                  <ButtonAnchor
                     href={secondaryHref}
                     target={secondaryHref.startsWith('http') ? '_blank' : undefined}
                     rel={secondaryHref.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/40 decoration-[1.5px] underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+                    variant="sand"
+                    size="md"
                   >
                     <span>{hero.secondaryButtonLabel}</span>
-                  </a>
+                  </ButtonAnchor>
                 ) : (
-                  <Link
-                    to={secondaryHref}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/40 decoration-[1.5px] underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
-                  >
+                  <ButtonLink to={secondaryHref} variant="sand" size="md">
                     <span>{hero.secondaryButtonLabel}</span>
-                  </Link>
+                  </ButtonLink>
                 )}
               </div>
             </div>
 
-            {/* Right column: Signature Forest-Green & Lime Visual Showcase / Spotlight */}
-            <aside aria-label={spotlight.eyebrow || 'Academic Spotlight'} className="min-w-0 lg:col-span-5">
-              <div className="relative pb-2 pr-2">
-                {/* Subtle lime geometric accent corner contained cleanly inside card wrapper */}
+            {/* Right column: Navy Blue Showcase Card with Coral corner frame & subtle scroll parallax */}
+            <motion.aside
+              style={{ y: cardParallaxY }}
+              aria-label={spotlight.eyebrow || 'Academic Spotlight'}
+              className="min-w-0 lg:col-span-5"
+            >
+              <div className="relative pb-2.5 pr-2.5">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-0 right-0 h-20 w-20 rounded-3xl bg-accent/85"
+                  className="pointer-events-none absolute bottom-0 right-0 h-24 w-24 rounded-3xl bg-accent/90"
                 />
 
-                <div className="relative overflow-hidden rounded-3xl bg-primary p-5 text-white shadow-[var(--shadow-elevated)]">
+                <div className="relative overflow-hidden rounded-3xl bg-primary p-5 text-sand-soft shadow-[var(--shadow-elevated)]">
                   {hero.image || spotlight.image ? (
                     <div className="mb-3.5">
                       <MediaFrame
@@ -150,31 +154,33 @@ export function HeroSection({ home, settings, loading }: HeroSectionProps) {
                         fallbackLabel={settings.departmentShortName}
                         aspectClassName="aspect-[16/9] max-h-40 sm:max-h-44"
                         priority
-                        className="rounded-2xl border-white/15 bg-primary-surface"
+                        className="rounded-2xl border-sand/15 bg-primary-surface"
                       />
                     </div>
                   ) : null}
 
-                  <div className="flex items-center justify-between gap-3 border-b border-white/15 pb-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand/15 pb-2.5">
                     <ThemeEyebrow label={spotlight.eyebrow || 'Academic Focus'} dark />
-                    <span className="truncate text-[11px] text-white/65">{settings.universityName}</span>
+                    <span className="text-right text-[11px] leading-snug text-sand/75">
+                      {settings.universityName}
+                    </span>
                   </div>
 
-                  <h2 className="mt-3 font-serif text-lg font-bold leading-snug text-white sm:text-xl">
+                  <h2 className="mt-3 font-serif text-lg font-bold leading-snug text-sand-soft sm:text-xl">
                     {spotlight.title}
                   </h2>
 
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/75 sm:text-[13px]">
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-sand/85 sm:text-[13px]">
                     {spotlight.description}
                   </p>
 
                   {spotlight.bullets && spotlight.bullets.length > 0 ? (
-                    <ul className="mt-3 space-y-1.5 border-t border-white/15 pt-3 text-xs text-white/90">
+                    <ul className="mt-3 space-y-1.5 border-t border-sand/15 pt-3 text-xs text-sand-soft/90">
                       {spotlight.bullets.slice(0, 3).map((bullet, idx) => (
                         <li key={idx} className="flex items-start gap-2">
                           <span
                             aria-hidden="true"
-                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-light"
                           />
                           <span className="line-clamp-1 leading-snug">{bullet}</span>
                         </li>
@@ -182,13 +188,13 @@ export function HeroSection({ home, settings, loading }: HeroSectionProps) {
                     </ul>
                   ) : null}
 
-                  <div className="mt-3.5 border-t border-white/15 pt-3">
+                  <div className="mt-3.5 border-t border-sand/15 pt-3">
                     {isExternalHref(spotlightHref) ? (
                       <a
                         href={spotlightHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent transition-colors hover:text-white sm:text-sm"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-light transition-colors hover:text-white sm:text-sm"
                       >
                         <span>{spotlight.linkLabel}</span>
                         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -196,7 +202,7 @@ export function HeroSection({ home, settings, loading }: HeroSectionProps) {
                     ) : (
                       <Link
                         to={spotlightHref}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent transition-colors hover:text-white sm:text-sm"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-light transition-colors hover:text-white sm:text-sm"
                       >
                         <span>{spotlight.linkLabel}</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -205,39 +211,10 @@ export function HeroSection({ home, settings, loading }: HeroSectionProps) {
                   </div>
                 </div>
               </div>
-            </aside>
+            </motion.aside>
           </motion.div>
         )}
       </Container>
-
-      {/* Signature Full-Width Dark Forest-Green & Lime Focus Ribbon */}
-      {!loading && ribbonItems.length > 0 ? (
-        <div className="border-y border-primary-hover bg-primary text-white">
-          <Container className="py-3">
-            <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 sm:justify-between">
-              {ribbonItems.map((label, index) => (
-                <li
-                  key={`${label}-${index}`}
-                  className="inline-flex items-center gap-3 font-serif text-xs font-semibold tracking-[-0.01em] text-white sm:text-sm"
-                >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 20 20"
-                    className="h-4 w-4 shrink-0 text-accent"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  >
-                    <path d="M10 2v16M2 10h16M4.3 4.3l11.4 11.4M15.7 4.3L4.3 15.7" />
-                  </svg>
-                  <span>{label}</span>
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </div>
-      ) : null}
     </section>
   );
 }

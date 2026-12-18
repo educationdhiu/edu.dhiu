@@ -6,14 +6,14 @@ export function Skeleton({ className = 'h-4 w-full' }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-xs bg-border/70 ${className}`}
+      className={`animate-pulse rounded-lg bg-sand ${className}`}
     />
   );
 }
 
 export function CardSkeleton() {
   return (
-    <div className="rounded-sm border border-border bg-surface p-6">
+    <div className="rounded-2xl border border-border bg-surface p-6">
       <Skeleton className="h-3 w-24" />
       <Skeleton className="mt-4 h-6 w-3/4" />
       <Skeleton className="mt-3 h-4 w-full" />

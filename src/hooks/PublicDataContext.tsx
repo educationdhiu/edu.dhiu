@@ -1,12 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   SEED_HOME_CONTENT,
+  SEED_PAGES,
   SEED_SITE_SETTINGS,
 } from '../lib/firebase';
 import {
   subscribeFaculty,
   subscribeGallery,
   subscribeHomeContent,
+  subscribePages,
   subscribePosts,
   subscribeSiteSettings,
   subscribeUpdates,
@@ -14,6 +16,7 @@ import {
 import {
   DEFAULT_HOME_SECTION_ORDER,
   DEFAULT_HOME_SECTION_VISIBILITY,
+  type DepartmentPageContent,
   type FacultyMember,
   type GalleryItem,
   type HomeContent,
@@ -41,6 +44,12 @@ export const FALLBACK_HOME: HomeContent = {
   ...SEED_HOME_CONTENT,
   updatedAt: null,
 };
+
+export const FALLBACK_PAGES: DepartmentPageContent[] = SEED_PAGES.map((entry) => ({
+  id: entry.id,
+  ...entry.data,
+  updatedAt: null,
+}));
 
 function mergeSiteSettings(doc: Partial<SiteSettings> | null): SiteSettings {
   if (!doc) return FALLBACK_SETTINGS;
@@ -113,6 +122,7 @@ function mergeHomeContent(doc: Partial<HomeContent> | null): HomeContent {
 interface PublicDataContextValue {
   siteSettings: CachedSlice<SiteSettings>;
   homeContent: CachedSlice<HomeContent>;
+  pages: CachedSlice<DepartmentPageContent[]>;
   posts: CachedSlice<Post[]>;
   updates: CachedSlice<UpdateItem[]>;
   faculty: CachedSlice<FacultyMember[]>;
@@ -166,6 +176,13 @@ export function PublicDataProvider({ children }: { children: ReactNode }) {
 
   const [gallery, setGallery] = useState<CachedSlice<GalleryItem[]>>({
     data: [],
+    loading: true,
+    error: null,
+    isFromFirestore: false,
+  });
+
+  const [pages, setPages] = useState<CachedSlice<DepartmentPageContent[]>>({
+    data: FALLBACK_PAGES,
     loading: true,
     error: null,
     isFromFirestore: false,
@@ -277,6 +294,27 @@ export function PublicDataProvider({ children }: { children: ReactNode }) {
       },
     );
 
+    const unsubPages = subscribePages(
+      { includeDrafts: false },
+      (items) => {
+        const map = new Map(items.map((item) => [item.id, item]));
+        const merged = FALLBACK_PAGES.map((fallback) => map.get(fallback.id) ?? fallback);
+        setPages({
+          data: merged,
+          loading: false,
+          error: null,
+          isFromFirestore: items.length > 0,
+        });
+      },
+      (err) => {
+        setPages((prev) => ({
+          ...prev,
+          loading: false,
+          error: err,
+        }));
+      },
+    );
+
     return () => {
       unsubSettings();
       unsubHome();
@@ -284,6 +322,7 @@ export function PublicDataProvider({ children }: { children: ReactNode }) {
       unsubUpdates();
       unsubFaculty();
       unsubGallery();
+      unsubPages();
     };
   }, [authReady]);
 
@@ -291,12 +330,13 @@ export function PublicDataProvider({ children }: { children: ReactNode }) {
     () => ({
       siteSettings,
       homeContent,
+      pages,
       posts,
       updates,
       faculty,
       gallery,
     }),
-    [siteSettings, homeContent, posts, updates, faculty, gallery],
+    [siteSettings, homeContent, pages, posts, updates, faculty, gallery],
   );
 
   return <PublicDataContext.Provider value={value}>{children}</PublicDataContext.Provider>;

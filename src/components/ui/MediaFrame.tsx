@@ -8,13 +8,14 @@ interface MediaFrameProps {
   aspectClassName?: string;
   className?: string;
   priority?: boolean;
+  zoomOnHover?: boolean;
   width?: number;
   height?: number;
 }
 
 /**
  * Resilient editorial media container that guarantees zero broken image frames
- * and optimizes image decoding and above-the-fold priority hints.
+ * and supports subtle hover zoom and above-the-fold priority hints.
  */
 export function MediaFrame({
   src,
@@ -23,6 +24,7 @@ export function MediaFrame({
   aspectClassName = 'aspect-[4/3]',
   className = '',
   priority = false,
+  zoomOnHover = true,
   width = 1200,
   height = 900,
 }: MediaFrameProps) {
@@ -32,7 +34,7 @@ export function MediaFrame({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-border bg-primary-soft/60 ${aspectClassName} ${className}`}
+      className={`group relative overflow-hidden rounded-2xl border border-border bg-sand-soft ${aspectClassName} ${className}`}
     >
       {showImage ? (
         <img
@@ -45,10 +47,14 @@ export function MediaFrame({
           decoding="async"
           fetchPriority={priority ? 'high' : undefined}
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover"
+          className={`h-full w-full object-cover ${
+            zoomOnHover
+              ? 'transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]'
+              : ''
+          }`}
         />
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-primary-soft via-bg to-accent-soft/70 p-6 text-center">
+        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-sand via-bg to-accent-soft/65 p-6 text-center">
           <span className="font-serif text-2xl font-medium tracking-wide text-primary">
             {getInitials(fallbackLabel || alt)}
           </span>

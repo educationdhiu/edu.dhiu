@@ -26,8 +26,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         id={textareaId}
         rows={rows}
         aria-invalid={Boolean(error)}
-        className={`w-full rounded-xl border bg-surface px-4 py-3 text-sm leading-relaxed text-ink placeholder:text-muted/70 transition-colors duration-150 focus:border-primary focus:outline-none ${
-          error ? 'border-danger' : 'border-border hover:border-muted/60'
+        className={`w-full rounded-xl border bg-surface px-4 py-3 text-sm leading-relaxed text-ink placeholder:text-muted/70 transition-colors duration-150 focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-none ${
+          error ? 'border-danger' : 'border-border hover:border-primary/40'
         } ${className}`}
         {...props}
       />

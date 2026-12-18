@@ -254,6 +254,8 @@ export interface UpdateItem {
   location: string;
   shortDescription?: string;
   description: string;
+  coverImage?: string;
+  coverAlt?: string;
   link: string;
   officialNotice?: boolean;
   pinned?: boolean;
@@ -264,6 +266,59 @@ export interface UpdateItem {
 }
 
 export type UpdateInput = Omit<UpdateItem, 'id' | 'viewCount' | 'createdAt' | 'updatedAt'>;
+
+export type PageId =
+  | 'home'
+  | 'about'
+  | 'vision-mission'
+  | 'programs'
+  | 'faculty'
+  | 'research'
+  | 'journal'
+  | 'updates'
+  | 'gallery'
+  | 'contact';
+
+export const DEPARTMENT_PAGE_IDS: PageId[] = [
+  'home',
+  'about',
+  'vision-mission',
+  'programs',
+  'faculty',
+  'research',
+  'journal',
+  'updates',
+  'gallery',
+  'contact',
+];
+
+export interface PageSectionItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  description: string;
+  badge?: string;
+  link?: string;
+}
+
+export interface DepartmentPageContent {
+  id: PageId;
+  slug: PageId;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  heroImage: string;
+  heroAlt: string;
+  body: string;
+  items: PageSectionItem[];
+  ctaLabel: string;
+  ctaHref: string;
+  seoDescription: string;
+  status: PublishStatus;
+  updatedAt?: Timestamp | null;
+}
+
+export type DepartmentPageInput = Omit<DepartmentPageContent, 'id' | 'updatedAt'>;
 
 export interface PhotoPosition {
   x: number;
@@ -408,6 +463,7 @@ export const VALIDATION_LIMITS = {
   maxSpotlightBullets: 4,
   maxNavigationItems: 10,
   maxCustomSocialLinks: 8,
+  maxPageItems: 20,
   maxOrder: 1000,
 } as const;
 

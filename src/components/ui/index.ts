@@ -11,6 +11,8 @@ export * from './MediaFrame';
 export * from './ErrorBoundary';
 export * from './HighlightText';
 export * from './ScrollReveal';
+export * from './AnimatedCounter';
+export * from './PageTransition';
 export * from './Breadcrumb';
 export * from './ShareButtons';
 export * from './FacultyPortrait';

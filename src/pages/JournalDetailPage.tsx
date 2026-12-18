@@ -17,7 +17,7 @@ import {
   useFaculty,
   usePostBySlug,
   usePosts,
-  useSiteSettings,
+  usePublicSiteSettings,
 } from '../hooks';
 import {
   calculateReadingTimeMinutes,
@@ -25,12 +25,14 @@ import {
   formatAcademicDate,
   getInitials,
   prepareArticleContent,
+  stripDepartmentPublicHtml,
+  stripDepartmentPublicText,
 } from '../lib/format';
 import { incrementPostViewOnce } from '../services';
 
 export function JournalDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { data: settings } = useSiteSettings();
+  const { data: settings } = usePublicSiteSettings();
   const { data: post, loading, error, isFromFirestore } = usePostBySlug(slug);
   const { data: allPosts } = usePosts();
   const { data: faculty } = useFaculty();
@@ -38,10 +40,17 @@ export function JournalDetailPage() {
   const [readProgress, setReadProgress] = useState(0);
   const [activeHeadingId, setActiveHeadingId] = useState<string>('');
 
-  const prepared = useMemo(
-    () => (post ? prepareArticleContent(post.body) : { html: '', headings: [] }),
-    [post],
-  );
+  const prepared = useMemo(() => {
+    if (!post) return { html: '', headings: [] };
+    const result = prepareArticleContent(post.body);
+    return {
+      html: stripDepartmentPublicHtml(result.html),
+      headings: result.headings.map((h) => ({
+        ...h,
+        text: stripDepartmentPublicText(h.text),
+      })),
+    };
+  }, [post]);
 
   const readingMinutes = useMemo(
     () => (post ? calculateReadingTimeMinutes(post.body) : 1),
@@ -77,19 +86,22 @@ export function JournalDetailPage() {
       .map((entry) => entry.post);
   }, [allPosts, post]);
 
+  const cleanTitle = post ? stripDepartmentPublicText(post.title) : '';
+  const cleanExcerpt = post ? stripDepartmentPublicText(post.excerpt) : '';
+
   useDocumentHead({
-    title: post ? post.title : loading ? 'Loading Article' : 'Article Not Found',
-    description: post?.excerpt,
+    title: post ? cleanTitle : loading ? 'Loading Article' : 'Article Not Found',
+    description: cleanExcerpt || undefined,
     settings,
     ogType: post ? 'article' : 'website',
     ogImage: post?.coverImage,
     noIndex: !loading && !post,
     article: post
       ? {
-          headline: post.title,
+          headline: cleanTitle,
           author: post.author,
           datePublished: post.date,
-          description: post.excerpt,
+          description: cleanExcerpt,
           image: post.coverImage,
           tags: post.tags,
         }
@@ -98,7 +110,7 @@ export function JournalDetailPage() {
       ? [
           { name: 'Home', path: '/' },
           { name: 'Journal', path: '/journal' },
-          { name: post.title, path: `/journal/${post.slug}` },
+          { name: cleanTitle, path: `/journal/${post.slug}` },
         ]
       : undefined,
   });
@@ -227,8 +239,9 @@ export function JournalDetailPage() {
   }
 
   const showToc = prepared.headings.length >= 2;
-  const authorRoleDisplay =
-    matchedFaculty?.designation || post.authorRole || 'Departmental Journal Contributor';
+  const authorRoleDisplay = stripDepartmentPublicText(
+    matchedFaculty?.designation || post.authorRole || 'Scholarly Journal Contributor',
+  );
 
   return (
     <div className="bg-bg">
@@ -250,7 +263,7 @@ export function JournalDetailPage() {
             items={[
               { label: 'Home', to: '/' },
               { label: 'Journal', to: '/journal' },
-              { label: post.title },
+              { label: cleanTitle },
             ]}
           />
 
@@ -258,11 +271,11 @@ export function JournalDetailPage() {
             <Badge tone="primary">{capitalizeLabel(post.type)}</Badge>
 
             <h1 className="mt-4 font-serif text-3xl font-medium leading-[1.15] tracking-[-0.02em] text-ink sm:text-4xl lg:text-[2.65rem]">
-              {post.title}
+              {cleanTitle}
             </h1>
 
             <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
-              {post.excerpt}
+              {cleanExcerpt}
             </p>
 
             {/* Author & Meta */}
@@ -311,14 +324,14 @@ export function JournalDetailPage() {
             <figure>
               <MediaFrame
                 src={post.coverImage}
-                alt={post.coverAlt || post.coverCaption || post.title}
-                fallbackLabel={post.title}
+                alt={stripDepartmentPublicText(post.coverAlt || post.coverCaption || cleanTitle)}
+                fallbackLabel={cleanTitle}
                 aspectClassName="aspect-[16/9]"
                 priority
               />
               {post.coverCaption ? (
                 <figcaption className="mt-3 text-center text-xs leading-relaxed text-muted">
-                  {post.coverCaption}
+                  {stripDepartmentPublicText(post.coverCaption)}
                 </figcaption>
               ) : null}
             </figure>
@@ -365,7 +378,7 @@ export function JournalDetailPage() {
 
               {/* Share & Back link */}
               <div className="mt-8 flex flex-col gap-5 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
-                <ShareButtons title={post.title} summary={post.excerpt} />
+                <ShareButtons title={cleanTitle} summary={cleanExcerpt} />
                 <Link
                   to="/journal"
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-primary transition-colors hover:text-accent-text"
@@ -397,7 +410,7 @@ export function JournalDetailPage() {
                     <p className="mt-0.5 text-xs font-medium text-muted">{authorRoleDisplay}</p>
                     {matchedFaculty?.shortBio ? (
                       <p className="mt-2.5 text-sm leading-relaxed text-muted">
-                        {matchedFaculty.shortBio}
+                        {stripDepartmentPublicText(matchedFaculty.shortBio)}
                       </p>
                     ) : null}
                     {matchedFaculty ? (
@@ -459,7 +472,7 @@ export function JournalDetailPage() {
             <div className="flex items-end justify-between gap-4">
               <div>
                 <p className="font-sans text-xs font-medium tracking-[0.12em] uppercase text-accent-text">
-                  Departmental Journal
+                  Scholarly Journal
                 </p>
                 <h2 className="mt-1.5 font-serif text-2xl font-medium text-ink">
                   Continue reading
@@ -485,8 +498,8 @@ export function JournalDetailPage() {
                     <Link to={`/journal/${related.slug}`} className="block">
                       <MediaFrame
                         src={related.coverImage}
-                        alt={related.title}
-                        fallbackLabel={related.title}
+                        alt={stripDepartmentPublicText(related.title)}
+                        fallbackLabel={stripDepartmentPublicText(related.title)}
                         aspectClassName="aspect-[16/10]"
                         className="rounded-none border-0 border-b border-border"
                       />
@@ -503,11 +516,11 @@ export function JournalDetailPage() {
                           to={`/journal/${related.slug}`}
                           className="transition-colors hover:text-primary"
                         >
-                          {related.title}
+                          {stripDepartmentPublicText(related.title)}
                         </Link>
                       </h3>
                       <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
-                        {related.excerpt}
+                        {stripDepartmentPublicText(related.excerpt)}
                       </p>
                     </div>
                   </div>

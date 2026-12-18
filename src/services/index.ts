@@ -1,6 +1,7 @@
 export * from './validation';
 export * from './siteSettings';
 export * from './homeContent';
+export * from './pages';
 export * from './posts';
 export * from './updates';
 export * from './gallery';

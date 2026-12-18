@@ -131,6 +131,8 @@ export const updateFormSchema = z.object({
     .trim()
     .min(10, 'Details are required (at least 10 characters).')
     .max(VALIDATION_LIMITS.updateDescriptionMaxLength),
+  coverImage: z.string().trim().max(VALIDATION_LIMITS.urlMaxLength).optional().default(''),
+  coverAlt: z.string().trim().max(240).optional().default(''),
   link: optionalSafeUrl.optional().default(''),
   officialNotice: z.boolean().default(false),
   pinned: z.boolean().default(false),
@@ -291,3 +293,40 @@ export const siteSettingsFormSchema = z.object({
 });
 
 export type SiteSettingsFormValues = z.infer<typeof siteSettingsFormSchema>;
+
+export const pageSectionItemSchema = z.object({
+  id: z.string().trim().min(1, 'ID is required.').max(64),
+  title: z.string().trim().min(2, 'Item title is required.').max(180),
+  subtitle: z.string().trim().max(160).optional().default(''),
+  description: z.string().trim().min(4, 'Item description is required.').max(2000),
+  badge: z.string().trim().max(60).optional().default(''),
+  link: optionalSafeUrl.optional().default(''),
+});
+
+export const pageFormSchema = z.object({
+  slug: z.enum([
+    'home',
+    'about',
+    'vision-mission',
+    'programs',
+    'faculty',
+    'research',
+    'journal',
+    'updates',
+    'gallery',
+    'contact',
+  ]),
+  eyebrow: z.string().trim().max(120).optional().default(''),
+  title: z.string().trim().min(2, 'Page title is required.').max(VALIDATION_LIMITS.titleMaxLength),
+  subtitle: z.string().trim().max(600).optional().default(''),
+  heroImage: z.string().trim().max(VALIDATION_LIMITS.urlMaxLength).optional().default(''),
+  heroAlt: z.string().trim().max(240).optional().default(''),
+  body: z.string().trim().max(VALIDATION_LIMITS.postBodyMaxLength).optional().default(''),
+  items: z.array(pageSectionItemSchema).max(VALIDATION_LIMITS.maxPageItems).default([]),
+  ctaLabel: z.string().trim().max(80).optional().default(''),
+  ctaHref: optionalSafeUrl.optional().default(''),
+  seoDescription: z.string().trim().max(320).optional().default(''),
+  status: z.enum(['draft', 'published']),
+});
+
+export type PageFormValues = z.infer<typeof pageFormSchema>;

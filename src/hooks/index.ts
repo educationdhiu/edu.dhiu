@@ -2,6 +2,7 @@ export * from './useAuth';
 export * from './PublicDataContext';
 export * from './useSiteSettings';
 export * from './useHomeContent';
+export * from './usePages';
 export * from './usePosts';
 export * from './useUpdates';
 export * from './useGallery';

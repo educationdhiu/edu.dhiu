@@ -25,6 +25,7 @@ import {
   AdminToggle,
   FormField,
 } from '../components/FormField';
+import { ImageUploader } from '../components/ImageUploader';
 import { RichTextEditor } from '../components/RichTextEditor';
 import { StatusBadge } from '../components/StatusBadge';
 import { useToast } from '../components/ToastProvider';
@@ -45,6 +46,8 @@ function getEmptyUpdateValues(defaultKind: UpdateKind = 'event'): UpdateFormValu
     location: '',
     shortDescription: '',
     description: '',
+    coverImage: '',
+    coverAlt: '',
     link: '',
     officialNotice: false,
     pinned: false,
@@ -63,6 +66,8 @@ function updateToFormValues(item: UpdateItem): UpdateFormValues {
     location: item.location ?? '',
     shortDescription: item.shortDescription ?? '',
     description: item.description,
+    coverImage: item.coverImage ?? '',
+    coverAlt: item.coverAlt ?? '',
     link: item.link ?? '',
     officialNotice: Boolean(item.officialNotice),
     pinned: Boolean(item.pinned),
@@ -618,6 +623,27 @@ export function AdminUpdatesPage() {
                   {...register('link')}
                 />
               </FormField>
+            </div>
+
+            <div className="space-y-4 rounded-sm border border-border bg-surface p-5">
+              <h3 className="font-serif text-base font-medium text-ink">
+                {isEvent ? 'Event Poster / Cover Image' : 'Notice Image (Optional)'}
+              </h3>
+              <Controller
+                control={control}
+                name="coverImage"
+                render={({ field }) => (
+                  <ImageUploader
+                    folder="updates"
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    showAltText
+                    altText={watched.coverAlt ?? ''}
+                    onAltTextChange={(alt) => setValue('coverAlt', alt, { shouldDirty: true })}
+                    helperText="Shown on News & Events cards and event detail headers."
+                  />
+                )}
+              />
             </div>
 
             <div className="space-y-3 rounded-sm border border-border bg-surface p-5">

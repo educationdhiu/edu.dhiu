@@ -10,13 +10,21 @@ import {
   Container,
   HighlightText,
   MediaFrame,
+  ThemeEyebrow,
 } from '../components/ui';
-import { useDocumentHead, useHomeContent, usePosts, useSiteSettings } from '../hooks';
+import {
+  useDocumentHead,
+  usePageContent,
+  usePosts,
+  usePublicHomeContent,
+  usePublicSiteSettings,
+} from '../hooks';
 import {
   calculateReadingTimeMinutes,
   capitalizeLabel,
   formatAcademicDate,
   getInitials,
+  stripDepartmentPublicText,
 } from '../lib/format';
 import type { PostType } from '../types';
 
@@ -46,8 +54,9 @@ function parseTypeParam(value: string | null): JournalCategory {
 }
 
 export function JournalPage() {
-  const { data: settings } = useSiteSettings();
-  const { data: home } = useHomeContent();
+  const { data: settings } = usePublicSiteSettings();
+  const { data: home } = usePublicHomeContent();
+  const { page } = usePageContent('journal');
   const { data: posts, loading, error } = usePosts();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -67,9 +76,13 @@ export function JournalPage() {
     setSelectedTag(paramTag);
   }, [searchParams]);
 
+  const pageTitle = page.title || home.journalSection.heading;
+  const pageEyebrow = page.eyebrow || home.journalSection.eyebrow;
+  const pageIntro = page.subtitle || home.journalSection.intro;
+
   useDocumentHead({
-    title: 'Scholarly Thought & Journal',
-    description: home.journalSection.intro,
+    title: pageTitle || 'Scholarly Thought & Journal',
+    description: page.seoDescription || pageIntro,
     settings,
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -202,19 +215,16 @@ export function JournalPage() {
           />
 
           <div className="mt-6 max-w-3xl">
-            {home.journalSection.eyebrow ? (
-              <p className="font-sans text-xs font-medium tracking-[0.12em] uppercase text-accent-text">
-                {home.journalSection.eyebrow}
-              </p>
-            ) : null}
-            <h1 className="mt-2.5 font-serif text-3xl font-medium leading-[1.14] tracking-[-0.02em] text-ink sm:text-4xl lg:text-[2.75rem]">
+            {pageEyebrow ? <ThemeEyebrow label={pageEyebrow} /> : null}
+            <h1 className="mt-3 font-serif text-3xl font-bold leading-[1.14] tracking-[-0.02em] text-primary sm:text-4xl lg:text-[2.75rem]">
               <HighlightText
-                text={home.journalSection.heading}
+                text={pageTitle}
                 highlightedWords={home.journalSection.highlightedWords}
+                highlightClassName="italic text-accent-text"
               />
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
-              {home.journalSection.intro}
+              {pageIntro}
             </p>
           </div>
         </Container>
@@ -239,16 +249,16 @@ export function JournalPage() {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => handleCategorySelect(option.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-sm border px-3.5 py-2 text-xs font-medium transition-colors duration-150 ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-colors duration-150 ${
                       selected
-                        ? 'border-primary bg-primary text-white'
-                        : 'border-border bg-surface text-muted hover:border-primary/40 hover:text-ink'
+                        ? 'border-primary bg-primary text-sand-soft'
+                        : 'border-border bg-surface text-muted hover:border-accent/50 hover:text-primary'
                     }`}
                   >
                     <span>{option.label}</span>
                     <span
                       className={`tabular-nums text-[11px] ${
-                        selected ? 'text-white/80' : 'text-muted'
+                        selected ? 'text-accent-light' : 'text-muted'
                       }`}
                     >
                       ({categoryCounts[option.id]})
@@ -368,8 +378,8 @@ export function JournalPage() {
                 No publications match these filters
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-                Try another category, topic tag, or search keyword to explore the departmental
-                journal archive.
+                Try another category, topic tag, or search keyword to explore the scholarly journal
+                archive.
               </p>
               {hasActiveFilters ? (
                 <div className="mt-6">
@@ -383,7 +393,7 @@ export function JournalPage() {
             <>
               {/* Featured Horizontal Card */}
               {featuredPost ? (
-                <article className="mt-8 overflow-hidden rounded-sm border border-border bg-surface shadow-xs transition-shadow hover:shadow-md">
+                <article className="mt-8 overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-subtle)] transition-all hover:border-accent/55 hover:shadow-[var(--shadow-elevated)]">
                   <div className="grid grid-cols-1 lg:grid-cols-12">
                     <Link
                       to={`/journal/${featuredPost.slug}`}
@@ -410,12 +420,12 @@ export function JournalPage() {
                             to={`/journal/${featuredPost.slug}`}
                             className="transition-colors hover:text-primary"
                           >
-                            {featuredPost.title}
+                            {stripDepartmentPublicText(featuredPost.title)}
                           </Link>
                         </h2>
 
                         <p className="mt-3.5 text-sm leading-relaxed text-muted sm:text-[15px]">
-                          {featuredPost.excerpt}
+                          {stripDepartmentPublicText(featuredPost.excerpt)}
                         </p>
 
                         {featuredPost.tags.length > 0 ? (
@@ -513,12 +523,12 @@ export function JournalPage() {
                                 to={`/journal/${post.slug}`}
                                 className="transition-colors hover:text-primary"
                               >
-                                {post.title}
+                                {stripDepartmentPublicText(post.title)}
                               </Link>
                             </h3>
 
                             <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-muted">
-                              {post.excerpt}
+                              {stripDepartmentPublicText(post.excerpt)}
                             </p>
                           </div>
                         </div>

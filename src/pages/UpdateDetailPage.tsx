@@ -16,45 +16,53 @@ import {
   ButtonLink,
   Card,
   Container,
+  MediaFrame,
   ShareButtons,
   Skeleton,
 } from '../components/ui';
-import { useDocumentHead, useSiteSettings, useUpdateBySlug, useUpdates } from '../hooks';
+import { useDocumentHead, usePublicSiteSettings, useUpdateBySlug, useUpdates } from '../hooks';
 import { downloadEventIcs } from '../lib/calendar';
 import {
   formatAcademicDate,
   getDayMonthParts,
   getTodayIsoDate,
   sanitizeRichHtml,
+  sanitizeUrl,
+  stripDepartmentPublicHtml,
+  stripDepartmentPublicText,
   stripHtmlToText,
 } from '../lib/format';
 import { incrementUpdateViewOnce } from '../services';
 
 export function UpdateDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { data: settings } = useSiteSettings();
+  const { data: settings } = usePublicSiteSettings();
   const { data: update, loading, error, isFromFirestore } = useUpdateBySlug(slug);
   const { data: allUpdates } = useUpdates();
 
   const todayIso = getTodayIsoDate();
   const isEvent = update?.kind === 'event';
   const isUpcoming = Boolean(update && isEvent && update.date >= todayIso);
+  const cleanTitle = update ? stripDepartmentPublicText(update.title) : '';
+  const cleanLocation = update?.location ? stripDepartmentPublicText(update.location) : '';
   const plainSummary = update
-    ? (update.shortDescription?.trim() || stripHtmlToText(update.description)).slice(0, 180)
+    ? stripDepartmentPublicText(
+        update.shortDescription?.trim() || stripHtmlToText(update.description),
+      ).slice(0, 180)
     : undefined;
 
   useDocumentHead({
-    title: update ? update.title : loading ? 'Loading Notice' : 'Notice Not Found',
+    title: update ? cleanTitle : loading ? 'Loading Notice' : 'Notice Not Found',
     description: plainSummary,
     settings,
     noIndex: !loading && !update,
     event:
       update && isEvent
         ? {
-            name: update.title,
+            name: cleanTitle,
             startDate: update.date,
             endDate: update.endDate || undefined,
-            locationName: update.location || undefined,
+            locationName: cleanLocation || undefined,
             description: plainSummary,
           }
         : undefined,
@@ -62,7 +70,7 @@ export function UpdateDetailPage() {
       ? [
           { name: 'Home', path: '/' },
           { name: 'News & Events', path: '/updates' },
-          { name: update.title, path: `/updates/${update.slug}` },
+          { name: cleanTitle, path: `/updates/${update.slug}` },
         ]
       : undefined,
   });
@@ -74,7 +82,7 @@ export function UpdateDetailPage() {
   }, [update?.id, update?.status, isFromFirestore]);
 
   const sanitizedBody = useMemo(
-    () => (update ? sanitizeRichHtml(update.description) : ''),
+    () => (update ? stripDepartmentPublicHtml(sanitizeRichHtml(update.description)) : ''),
     [update],
   );
 
@@ -121,7 +129,7 @@ export function UpdateDetailPage() {
           <div className="rounded-sm border border-danger/30 bg-surface p-8 text-center">
             <h1 className="font-serif text-2xl font-medium text-ink">Unable to load notice</h1>
             <p className="mt-2 text-sm text-muted">
-              A connection error occurred while retrieving this departmental notice.
+              A connection error occurred while retrieving this academic notice.
             </p>
             <div className="mt-6">
               <ButtonLink to="/updates" variant="outline" size="sm">
@@ -145,8 +153,8 @@ export function UpdateDetailPage() {
             Notice or event not found
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-muted">
-            The requested departmental update may have been moved, unpublished, or the address may
-            be incorrect.
+            The requested academic update may have been moved, unpublished, or the address may be
+            incorrect.
           </p>
           <div className="mt-8 flex justify-center gap-3">
             <ButtonLink to="/updates" variant="primary">
@@ -177,7 +185,7 @@ export function UpdateDetailPage() {
             items={[
               { label: 'Home', to: '/' },
               { label: 'News & Events', to: '/updates' },
-              { label: update.title },
+              { label: cleanTitle },
             ]}
           />
 
@@ -196,7 +204,7 @@ export function UpdateDetailPage() {
             </div>
 
             <h1 className="mt-4 font-serif text-3xl font-medium leading-[1.16] tracking-[-0.015em] text-ink sm:text-4xl">
-              {update.title}
+              {cleanTitle}
             </h1>
 
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
@@ -215,10 +223,10 @@ export function UpdateDetailPage() {
                   <span>{update.time}</span>
                 </span>
               ) : null}
-              {update.location ? (
+              {cleanLocation ? (
                 <span className="inline-flex items-center gap-2">
                   <MapPin className="h-4 w-4 text-accent-text" aria-hidden="true" />
-                  <span>{update.location}</span>
+                  <span>{cleanLocation}</span>
                 </span>
               ) : null}
             </div>
@@ -232,17 +240,33 @@ export function UpdateDetailPage() {
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             {/* Body */}
             <article className="lg:col-span-8">
-              <div className="rounded-sm border border-border bg-surface p-6 sm:p-10">
+              <div className="rounded-2xl border border-border bg-surface p-6 shadow-[var(--shadow-subtle)] sm:p-10">
+                {sanitizeUrl(update.coverImage, {
+                  allowRelative: true,
+                  allowMailto: false,
+                  allowHash: false,
+                }) ? (
+                  <div className="mb-8">
+                    <MediaFrame
+                      src={update.coverImage}
+                      alt={stripDepartmentPublicText(update.coverAlt || cleanTitle)}
+                      fallbackLabel={cleanTitle}
+                      aspectClassName="aspect-[16/9]"
+                      priority
+                    />
+                  </div>
+                ) : null}
+
                 <div
                   className="scholarly-prose"
                   dangerouslySetInnerHTML={{ __html: sanitizedBody }}
                 />
 
                 <div className="mt-10 flex flex-col gap-5 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
-                  <ShareButtons title={update.title} summary={plainSummary} />
+                  <ShareButtons title={cleanTitle} summary={plainSummary} />
                   <Link
                     to="/updates"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-primary transition-colors hover:text-accent-text"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-text transition-colors hover:text-primary"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>All news and events</span>
@@ -290,14 +314,14 @@ export function UpdateDetailPage() {
                       </div>
                     ) : null}
 
-                    {update.location ? (
+                    {cleanLocation ? (
                       <div className="flex items-start gap-3">
                         <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-text" aria-hidden="true" />
                         <div>
                           <dt className="text-[11px] font-medium tracking-[0.08em] uppercase text-muted">
                             Venue
                           </dt>
-                          <dd className="mt-0.5 text-ink">{update.location}</dd>
+                          <dd className="mt-0.5 text-ink">{cleanLocation}</dd>
                         </div>
                       </div>
                     ) : null}
@@ -340,12 +364,12 @@ export function UpdateDetailPage() {
                         {formatAcademicDate(update.date)}
                       </dd>
                     </div>
-                    {update.location ? (
+                    {cleanLocation ? (
                       <div>
                         <dt className="text-[11px] font-medium tracking-[0.08em] uppercase text-muted">
                           Issuing Office
                         </dt>
-                        <dd className="mt-0.5 text-ink">{update.location}</dd>
+                        <dd className="mt-0.5 text-ink">{cleanLocation}</dd>
                       </div>
                     ) : null}
                   </dl>
@@ -377,7 +401,7 @@ export function UpdateDetailPage() {
             <div className="flex items-end justify-between gap-4">
               <div>
                 <p className="font-sans text-xs font-medium tracking-[0.12em] uppercase text-accent-text">
-                  Department Calendar
+                  Academic Calendar
                 </p>
                 <h2 className="mt-1.5 font-serif text-2xl font-medium text-ink">More updates</h2>
               </div>
@@ -406,11 +430,11 @@ export function UpdateDetailPage() {
                       </div>
 
                       <h3 className="mt-3 font-serif text-lg font-medium leading-snug text-ink transition-colors group-hover:text-primary">
-                        {item.title}
+                        {stripDepartmentPublicText(item.title)}
                       </h3>
 
                       <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
-                        {stripHtmlToText(item.description)}
+                        {stripDepartmentPublicText(stripHtmlToText(item.description))}
                       </p>
                     </Link>
 

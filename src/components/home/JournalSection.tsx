@@ -6,6 +6,7 @@ import {
   capitalizeLabel,
   formatAcademicDate,
   getInitials,
+  stripDepartmentPublicText,
 } from '../../lib/format';
 import type { HomeContent, Post, PostType } from '../../types';
 import {
@@ -87,11 +88,12 @@ export function JournalSection({ section, posts, loading, error }: JournalSectio
               {section.eyebrow ? <ThemeEyebrow label={section.eyebrow} /> : null}
               <h2
                 id="journal-heading"
-                className="mt-3 font-serif text-3xl font-bold leading-[1.15] tracking-[-0.025em] text-ink sm:text-4xl"
+                className="mt-3 font-serif text-3xl font-bold leading-[1.15] tracking-[-0.02em] text-primary sm:text-4xl"
               >
                 <HighlightText
                   text={section.heading}
                   highlightedWords={section.highlightedWords}
+                  highlightClassName="italic text-accent-text"
                 />
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
@@ -100,14 +102,13 @@ export function JournalSection({ section, posts, loading, error }: JournalSectio
             </div>
 
             <div className="shrink-0">
-              <ButtonLink to="/journal" variant="primary" size="sm">
+              <ButtonLink to="/journal" variant="secondary" size="sm">
                 <span>View all</span>
-                <ArrowRight className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </ButtonLink>
             </div>
           </div>
 
-          {/* Interactive Filter Controls + Instant Client-Side Search */}
           <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div
               role="tablist"
@@ -125,14 +126,14 @@ export function JournalSection({ section, posts, loading, error }: JournalSectio
                     onClick={() => setCategory(item.value)}
                     className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                       selected
-                        ? 'border-primary bg-primary text-white'
-                        : 'border-border bg-bg text-muted hover:border-primary/40 hover:text-ink'
+                        ? 'border-primary bg-primary text-sand-soft'
+                        : 'border-border bg-sand-soft text-muted hover:border-accent/50 hover:text-primary'
                     }`}
                   >
                     <span>{item.label}</span>
                     <span
                       className={`tabular-nums text-[11px] ${
-                        selected ? 'text-accent' : 'text-muted'
+                        selected ? 'text-accent-light' : 'text-muted'
                       }`}
                     >
                       ({countsByType[item.value]})
@@ -156,14 +157,14 @@ export function JournalSection({ section, posts, loading, error }: JournalSectio
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search title, author, or tag..."
-                className="min-h-10 w-full rounded-full border border-border bg-bg pl-10 pr-9 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-primary focus:bg-surface focus:outline-none"
+                className="min-h-10 w-full rounded-full border border-border bg-bg pl-10 pr-9 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-accent focus:bg-surface focus:outline-none"
               />
               {searchQuery ? (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear journal search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted hover:text-ink"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted hover:text-primary"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -184,17 +185,17 @@ export function JournalSection({ section, posts, loading, error }: JournalSectio
             </div>
           ) : publishedPosts.length === 0 ? (
             <div className="mt-10 rounded-2xl border border-border bg-bg p-10 text-center">
-              <p className="font-serif text-lg font-bold text-ink">
+              <p className="font-serif text-lg font-bold text-primary">
                 No journal articles published yet
               </p>
               <p className="mt-1.5 text-sm text-muted">
                 Essays, research notes, faculty interviews, and student reflections will appear here
-                once published by the department office.
+                once published by the academic office.
               </p>
             </div>
           ) : filteredPosts.length === 0 ? (
             <div className="mt-10 rounded-2xl border border-border bg-bg p-10 text-center">
-              <p className="font-serif text-lg font-bold text-ink">
+              <p className="font-serif text-lg font-bold text-primary">
                 No journal entries match your filter
               </p>
               <p className="mt-1.5 text-sm text-muted">
@@ -221,7 +222,7 @@ export function JournalSection({ section, posts, loading, error }: JournalSectio
                 return (
                   <article
                     key={post.id}
-                    className="flex flex-col overflow-hidden rounded-2xl border border-border bg-bg/50 shadow-[var(--shadow-subtle)] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:bg-surface hover:shadow-[var(--shadow-elevated)]"
+                    className="flex flex-col overflow-hidden rounded-2xl border border-border bg-sand-soft/55 shadow-[var(--shadow-subtle)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/55 hover:bg-surface hover:shadow-[var(--shadow-elevated)]"
                   >
                     <Link to={`/journal/${post.slug}`} className="block p-3 pb-0">
                       <MediaFrame
@@ -244,17 +245,17 @@ export function JournalSection({ section, posts, loading, error }: JournalSectio
                           <span className="tabular-nums">{readMinutes} min read</span>
                         </div>
 
-                        <h3 className="mt-3 font-serif text-xl font-bold leading-snug text-ink">
+                        <h3 className="mt-3 font-serif text-xl font-bold leading-snug text-primary">
                           <Link
                             to={`/journal/${post.slug}`}
-                            className="transition-colors hover:text-primary"
+                            className="transition-colors hover:text-accent-text"
                           >
-                            {post.title}
+                            {stripDepartmentPublicText(post.title)}
                           </Link>
                         </h3>
 
                         <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-muted">
-                          {post.excerpt}
+                          {stripDepartmentPublicText(post.excerpt)}
                         </p>
                       </div>
 
@@ -262,7 +263,7 @@ export function JournalSection({ section, posts, loading, error }: JournalSectio
                         <div className="flex min-w-0 items-center gap-2.5">
                           <span
                             aria-hidden="true"
-                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary font-serif text-[11px] font-bold text-accent"
+                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary font-serif text-[11px] font-bold text-accent-light"
                           >
                             {getInitials(post.author)}
                           </span>
@@ -273,7 +274,7 @@ export function JournalSection({ section, posts, loading, error }: JournalSectio
 
                         <Link
                           to={`/journal/${post.slug}`}
-                          className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-primary transition-colors hover:text-accent-text"
+                          className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-accent-text transition-colors hover:text-primary"
                         >
                           <span>Read</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

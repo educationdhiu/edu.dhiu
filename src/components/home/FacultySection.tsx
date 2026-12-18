@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { stripDepartmentPublicText } from '../../lib/format';
 import { formatQualificationsSummary } from '../../services/faculty';
 import type { FacultyMember, HomeContent } from '../../types';
 import {
@@ -36,10 +37,9 @@ export function FacultySection({ section, faculty, loading, error }: FacultySect
     <section
       id="faculty"
       aria-labelledby="faculty-heading"
-      className="relative scroll-mt-20 bg-primary text-white"
+      className="relative scroll-mt-20 bg-primary text-sand-soft"
     >
-      {/* Signature subtle diagonal hatch trim at top & bottom matching the reference dark band */}
-      <div aria-hidden="true" className="theme-hatch-strip h-6 w-full border-b border-white/10" />
+      <div aria-hidden="true" className="theme-hatch-strip h-6 w-full border-b border-sand/15" />
 
       <Container className="py-16 sm:py-24">
         <ScrollReveal>
@@ -48,15 +48,15 @@ export function FacultySection({ section, faculty, loading, error }: FacultySect
               {section.eyebrow ? <ThemeEyebrow label={section.eyebrow} dark /> : null}
               <h2
                 id="faculty-heading"
-                className="mt-3 font-serif text-3xl font-bold leading-[1.15] tracking-[-0.025em] text-white sm:text-4xl"
+                className="mt-3 font-serif text-3xl font-bold leading-[1.15] tracking-[-0.02em] text-sand-soft sm:text-4xl"
               >
                 <HighlightText
                   text={section.heading}
                   highlightedWords={section.highlightedWords}
-                  highlightClassName="not-italic text-accent"
+                  highlightClassName="italic text-accent-light"
                 />
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-white/75 sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-sand/85 sm:text-base">
                 {section.intro}
               </p>
             </div>
@@ -70,7 +70,7 @@ export function FacultySection({ section, faculty, loading, error }: FacultySect
           </div>
 
           {error ? (
-            <div className="mt-8 rounded-2xl border border-white/20 bg-primary-surface p-6 text-sm text-white">
+            <div className="mt-8 rounded-2xl border border-sand/20 bg-primary-surface p-6 text-sm text-sand-soft">
               Unable to load faculty profiles right now.
             </div>
           ) : loading ? (
@@ -80,58 +80,56 @@ export function FacultySection({ section, faculty, loading, error }: FacultySect
               <CardSkeleton />
             </div>
           ) : featuredFaculty.length === 0 ? (
-            <div className="mt-10 rounded-2xl border border-white/15 bg-primary-surface p-10 text-center text-sm text-white/75">
-              Faculty profiles are currently being prepared by the department office.
+            <div className="mt-10 rounded-2xl border border-sand/15 bg-primary-surface p-10 text-center text-sm text-sand/80">
+              Faculty profiles are currently being prepared by the academic office.
             </div>
           ) : (
             <>
               <div className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
                 {featuredFaculty.map((member, index) => {
                   const qualificationsLine = formatQualificationsSummary(member.qualifications);
-                  // Center card highlighted in signature electric lime matching the reference 3-card band
-                  const isLimeFeatured = featuredFaculty.length === 3 && index === 1;
+                  const isSandFeatured = featuredFaculty.length === 3 && index === 1;
 
                   return (
                     <article
                       key={member.id}
-                      className={`flex h-full flex-col justify-between rounded-2xl border p-5 transition-transform duration-200 hover:-translate-y-1 sm:p-6 ${
-                        isLimeFeatured
-                          ? 'border-accent bg-accent text-ink shadow-[var(--shadow-elevated)]'
-                          : 'border-white/12 bg-primary-surface text-white'
+                      className={`flex h-full flex-col justify-between rounded-2xl border p-5 transition-all duration-200 hover:-translate-y-1 sm:p-6 ${
+                        isSandFeatured
+                          ? 'border-accent/60 bg-sand text-ink shadow-[var(--shadow-elevated)]'
+                          : 'border-sand/15 bg-primary-surface text-sand-soft hover:border-accent/50'
                       }`}
                     >
-                      <div className={isLimeFeatured ? 'flex flex-col' : ''}>
-                        {/* Featured center lime card puts copy above portrait just like the reference image */}
-                        {!isLimeFeatured ? (
+                      <div className={isSandFeatured ? 'flex flex-col' : ''}>
+                        {!isSandFeatured ? (
                           <Link to={`/faculty/${member.slug}`} className="group block">
                             <FacultyPortrait
                               src={member.photo}
                               name={member.name}
                               position={member.photoPosition}
                               aspectClassName="aspect-[4/3]"
-                              className="rounded-xl border-white/15 transition-transform duration-300 group-hover:scale-[1.01]"
+                              className="rounded-xl border-sand/15 transition-transform duration-300 group-hover:scale-[1.01]"
                             />
                           </Link>
                         ) : null}
 
-                        <div className={isLimeFeatured ? '' : 'mt-5'}>
+                        <div className={isSandFeatured ? '' : 'mt-5'}>
                           <p
                             className={`font-sans text-xs font-semibold ${
-                              isLimeFeatured ? 'text-primary' : 'text-accent'
+                              isSandFeatured ? 'text-accent-text' : 'text-accent-light'
                             }`}
                           >
-                            {member.designation}
+                            {stripDepartmentPublicText(member.designation)}
                           </p>
 
                           <h3
                             className={`mt-1.5 font-serif text-xl font-bold leading-snug ${
-                              isLimeFeatured ? 'text-ink' : 'text-white'
+                              isSandFeatured ? 'text-primary' : 'text-sand-soft'
                             }`}
                           >
                             <Link
                               to={`/faculty/${member.slug}`}
                               className={`transition-colors ${
-                                isLimeFeatured ? 'hover:text-primary' : 'hover:text-accent'
+                                isSandFeatured ? 'hover:text-accent-text' : 'hover:text-accent-light'
                               }`}
                             >
                               {member.name}
@@ -141,29 +139,32 @@ export function FacultySection({ section, faculty, loading, error }: FacultySect
                           {qualificationsLine ? (
                             <p
                               className={`mt-1.5 text-xs leading-relaxed ${
-                                isLimeFeatured ? 'text-ink/75' : 'text-white/70'
+                                isSandFeatured ? 'text-ink/80' : 'text-sand/80'
                               }`}
                             >
-                              {qualificationsLine}
+                              {stripDepartmentPublicText(qualificationsLine)}
                             </p>
                           ) : null}
 
                           {member.researchInterests.length > 0 ? (
                             <p
                               className={`mt-3 line-clamp-2 text-xs leading-relaxed ${
-                                isLimeFeatured ? 'text-ink/80' : 'text-white/75'
+                                isSandFeatured ? 'text-muted' : 'text-sand/75'
                               }`}
                             >
-                              {member.researchInterests.slice(0, 3).join(' · ')}
+                              {member.researchInterests
+                                .slice(0, 3)
+                                .map(stripDepartmentPublicText)
+                                .join(' · ')}
                             </p>
                           ) : null}
                         </div>
 
-                        {isLimeFeatured ? (
+                        {isSandFeatured ? (
                           <div className="mt-5">
                             <Link
                               to={`/faculty/${member.slug}`}
-                              className="mb-5 inline-flex items-center gap-1.5 text-xs font-bold text-ink transition-colors hover:text-primary"
+                              className="mb-5 inline-flex items-center gap-1.5 text-xs font-bold text-accent-text transition-colors hover:text-primary"
                             >
                               <span>View profile</span>
                               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -174,18 +175,18 @@ export function FacultySection({ section, faculty, loading, error }: FacultySect
                                 name={member.name}
                                 position={member.photoPosition}
                                 aspectClassName="aspect-[4/3]"
-                                className="rounded-xl border-primary/15 transition-transform duration-300 group-hover:scale-[1.01]"
+                                className="rounded-xl border-primary/20 transition-transform duration-300 group-hover:scale-[1.01]"
                               />
                             </Link>
                           </div>
                         ) : null}
                       </div>
 
-                      {!isLimeFeatured ? (
-                        <div className="mt-6 border-t border-white/12 pt-4">
+                      {!isSandFeatured ? (
+                        <div className="mt-6 border-t border-sand/15 pt-4">
                           <Link
                             to={`/faculty/${member.slug}`}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent transition-colors hover:text-white"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-light transition-colors hover:text-white"
                           >
                             <span>View profile</span>
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -210,7 +211,7 @@ export function FacultySection({ section, faculty, loading, error }: FacultySect
         </ScrollReveal>
       </Container>
 
-      <div aria-hidden="true" className="theme-hatch-strip h-6 w-full border-t border-white/10" />
+      <div aria-hidden="true" className="theme-hatch-strip h-6 w-full border-t border-sand/15" />
     </section>
   );
 }

@@ -5,6 +5,8 @@ import {
   formatAcademicDate,
   getDayMonthParts,
   getTodayIsoDate,
+  sanitizeUrl,
+  stripDepartmentPublicText,
   stripHtmlToText,
 } from '../../lib/format';
 import type { HomeContent, UpdateItem } from '../../types';
@@ -83,11 +85,12 @@ export function UpdatesSection({ section, updates, loading, error }: UpdatesSect
               {section.eyebrow ? <ThemeEyebrow label={section.eyebrow} /> : null}
               <h2
                 id="updates-heading"
-                className="mt-3 font-serif text-3xl font-bold leading-[1.15] tracking-[-0.025em] text-ink sm:text-4xl"
+                className="mt-3 font-serif text-3xl font-bold leading-[1.15] tracking-[-0.02em] text-primary sm:text-4xl"
               >
                 <HighlightText
                   text={section.heading}
                   highlightedWords={section.highlightedWords}
+                  highlightClassName="italic text-accent-text"
                 />
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
@@ -96,17 +99,16 @@ export function UpdatesSection({ section, updates, loading, error }: UpdatesSect
             </div>
 
             <div className="shrink-0">
-              <ButtonLink to="/updates" variant="primary" size="sm">
+              <ButtonLink to="/updates" variant="secondary" size="sm">
                 <span>All notices</span>
-                <ArrowRight className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </ButtonLink>
             </div>
           </div>
 
-          {/* Filter Tabs with live counts */}
           <div
             role="tablist"
-            aria-label="Filter department updates"
+            aria-label="Filter academic updates"
             className="mt-8 flex flex-wrap items-center gap-1 rounded-full border border-border bg-surface p-1.5 sm:inline-flex"
           >
             {tabs.map((tab) => {
@@ -120,14 +122,14 @@ export function UpdatesSection({ section, updates, loading, error }: UpdatesSect
                   onClick={() => setActiveTab(tab.id)}
                   className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                     selected
-                      ? 'bg-primary text-white'
-                      : 'text-muted hover:text-ink'
+                      ? 'bg-primary text-sand-soft'
+                      : 'text-muted hover:text-primary'
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
                     className={`tabular-nums text-[11px] ${
-                      selected ? 'text-accent' : 'text-muted'
+                      selected ? 'text-accent-light' : 'text-muted'
                     }`}
                   >
                     ({tab.count})
@@ -139,7 +141,7 @@ export function UpdatesSection({ section, updates, loading, error }: UpdatesSect
 
           {error ? (
             <div className="mt-8 rounded-2xl border border-danger/30 bg-surface p-6 text-sm text-danger">
-              Unable to load departmental updates at the moment. Please refresh the page shortly.
+              Unable to load academic updates at the moment. Please refresh the page shortly.
             </div>
           ) : loading ? (
             <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
@@ -162,7 +164,7 @@ export function UpdatesSection({ section, updates, loading, error }: UpdatesSect
               {showEvents ? (
                 <div className="rounded-2xl border border-border bg-surface p-6 shadow-[var(--shadow-subtle)] sm:p-8">
                   <div className="flex items-center justify-between border-b border-border pb-4">
-                    <h3 className="font-serif text-xl font-bold text-ink">Upcoming Events</h3>
+                    <h3 className="font-serif text-xl font-bold text-primary">Upcoming Events</h3>
                     <span className="text-xs font-medium tabular-nums text-muted">
                       {upcomingEvents.length} scheduled
                     </span>
@@ -171,7 +173,7 @@ export function UpdatesSection({ section, updates, loading, error }: UpdatesSect
                   {upcomingEvents.length === 0 ? (
                     <div className="py-10 text-center">
                       <Calendar className="mx-auto h-5 w-5 text-muted/70" aria-hidden="true" />
-                      <p className="mt-3 text-sm font-semibold text-ink">
+                      <p className="mt-3 text-sm font-semibold text-primary">
                         No upcoming events scheduled
                       </p>
                       <p className="mt-1 text-xs text-muted">
@@ -182,6 +184,11 @@ export function UpdatesSection({ section, updates, loading, error }: UpdatesSect
                     <ul className="divide-y divide-border">
                       {upcomingEvents.map((event) => {
                         const { day, month } = getDayMonthParts(event.date);
+                        const posterUrl = sanitizeUrl(event.coverImage, {
+                          allowRelative: true,
+                          allowMailto: false,
+                          allowHash: false,
+                        });
                         return (
                           <li key={event.id} className="py-5 first:pt-5 last:pb-1">
                             <Link
@@ -189,28 +196,39 @@ export function UpdatesSection({ section, updates, loading, error }: UpdatesSect
                               className="group flex items-start gap-4"
                             >
                               <div className="flex w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-primary py-2.5 text-center">
-                                <span className="font-serif text-xl font-bold leading-none tabular-nums text-white">
+                                <span className="font-serif text-xl font-bold leading-none tabular-nums text-sand-soft">
                                   {day}
                                 </span>
-                                <span className="mt-1 font-sans text-[10px] font-bold tracking-[0.08em] text-accent">
+                                <span className="mt-1 font-sans text-[10px] font-bold tracking-[0.08em] text-accent-light">
                                   {month}
                                 </span>
                               </div>
 
                               <div className="min-w-0 flex-1">
-                                <h4 className="font-serif text-lg font-bold leading-snug text-ink transition-colors group-hover:text-primary">
-                                  {event.title}
+                                <h4 className="font-serif text-lg font-bold leading-snug text-ink transition-colors group-hover:text-accent-text">
+                                  {stripDepartmentPublicText(event.title)}
                                 </h4>
                                 {event.location ? (
                                   <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted">
-                                    <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                                    <span className="truncate">{event.location}</span>
+                                    <MapPin className="h-3.5 w-3.5 shrink-0 text-accent-text" aria-hidden="true" />
+                                    <span className="truncate">{stripDepartmentPublicText(event.location)}</span>
                                   </p>
                                 ) : null}
                                 <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
-                                  {event.shortDescription || stripHtmlToText(event.description)}
+                                  {stripDepartmentPublicText(
+                                    event.shortDescription || stripHtmlToText(event.description),
+                                  )}
                                 </p>
                               </div>
+
+                              {posterUrl ? (
+                                <img
+                                  src={posterUrl}
+                                  alt={stripDepartmentPublicText(event.coverAlt || event.title)}
+                                  loading="lazy"
+                                  className="hidden h-16 w-16 shrink-0 rounded-xl border border-border object-cover sm:block"
+                                />
+                              ) : null}
                             </Link>
                           </li>
                         );
@@ -220,12 +238,12 @@ export function UpdatesSection({ section, updates, loading, error }: UpdatesSect
                 </div>
               ) : null}
 
-              {/* Column 2: Department Announcements */}
+              {/* Column 2: Academic Announcements */}
               {showAnnouncements ? (
                 <div className="rounded-2xl border border-border bg-surface p-6 shadow-[var(--shadow-subtle)] sm:p-8">
                   <div className="flex items-center justify-between border-b border-border pb-4">
-                    <h3 className="font-serif text-xl font-bold text-ink">
-                      Department Announcements
+                    <h3 className="font-serif text-xl font-bold text-primary">
+                      Academic Announcements
                     </h3>
                     <span className="text-xs font-medium tabular-nums text-muted">
                       {announcements.length} active
@@ -234,11 +252,11 @@ export function UpdatesSection({ section, updates, loading, error }: UpdatesSect
 
                   {announcements.length === 0 ? (
                     <div className="py-10 text-center">
-                      <p className="text-sm font-semibold text-ink">
+                      <p className="text-sm font-semibold text-primary">
                         No announcements published yet
                       </p>
                       <p className="mt-1 text-xs text-muted">
-                        Official departmental circulars and calls for papers will appear here.
+                        Official academic circulars and calls for papers will appear here.
                       </p>
                     </div>
                   ) : (
@@ -247,9 +265,9 @@ export function UpdatesSection({ section, updates, loading, error }: UpdatesSect
                         <li key={item.id} className="py-5 first:pt-5 last:pb-1">
                           <Link
                             to={`/updates/${item.slug}`}
-                            className="group flex items-start gap-4"
+                            className="group flex items-start gap-4 transition-transform duration-200 hover:translate-x-0.5"
                           >
-                            <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent font-serif text-xs font-bold tabular-nums text-ink">
+                            <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent font-serif text-xs font-bold tabular-nums text-primary">
                               {String(idx + 1).padStart(2, '0')}
                             </span>
                             <div className="min-w-0 flex-1">
@@ -259,11 +277,13 @@ export function UpdatesSection({ section, updates, loading, error }: UpdatesSect
                               >
                                 {formatAcademicDate(item.date)}
                               </time>
-                              <h4 className="mt-1 font-serif text-lg font-bold leading-snug text-ink transition-colors group-hover:text-primary">
-                                {item.title}
+                              <h4 className="mt-1 font-serif text-lg font-bold leading-snug text-ink transition-colors group-hover:text-accent-text">
+                                {stripDepartmentPublicText(item.title)}
                               </h4>
                               <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">
-                                {item.shortDescription || stripHtmlToText(item.description)}
+                                {stripDepartmentPublicText(
+                                  item.shortDescription || stripHtmlToText(item.description),
+                                )}
                               </p>
                             </div>
                           </Link>

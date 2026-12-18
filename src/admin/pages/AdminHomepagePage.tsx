@@ -36,6 +36,7 @@ import {
   AdminToggle,
   FormField,
 } from '../components/FormField';
+import { ImageUploader } from '../components/ImageUploader';
 import { useToast } from '../components/ToastProvider';
 import { useAuditWriter } from '../hooks/useAuditWriter';
 
@@ -466,8 +467,8 @@ export function AdminHomepagePage() {
                     </FormField>
 
                     <FormField
-                      label="Gold Italic Highlighted Words"
-                      hint="Exact words or phrases from the headline rendered in muted gold italic."
+                      label="Accent Italic Highlighted Words"
+                      hint="Exact words or phrases from the headline rendered in italic accent emphasis."
                       className="sm:col-span-2"
                     >
                       <ChipsInput
@@ -541,6 +542,21 @@ export function AdminHomepagePage() {
                             ...p,
                             hero: { ...p.hero, secondaryButtonLink: e.target.value },
                           }));
+                          markDirty('hero');
+                        }}
+                      />
+                    </FormField>
+
+                    <FormField
+                      label="Hero Visual / Background Image (Optional)"
+                      hint="Uploaded to public/home/ in Firebase Storage (max 2 MB)."
+                      className="sm:col-span-2"
+                    >
+                      <ImageUploader
+                        folder="home"
+                        value={draft.hero.image ?? ''}
+                        onChange={(url) => {
+                          setDraft((p) => ({ ...p, hero: { ...p.hero, image: url } }));
                           markDirty('hero');
                         }}
                       />
@@ -694,6 +710,20 @@ export function AdminHomepagePage() {
                         }}
                       />
                     </FormField>
+                    <FormField
+                      label="Spotlight Visual Image (Optional)"
+                      hint="Displayed at the top of the Academic Spotlight panel on the homepage."
+                      className="sm:col-span-2"
+                    >
+                      <ImageUploader
+                        folder="home"
+                        value={draft.spotlight.image ?? ''}
+                        onChange={(url) => {
+                          setDraft((p) => ({ ...p, spotlight: { ...p.spotlight, image: url } }));
+                          markDirty('spotlight');
+                        }}
+                      />
+                    </FormField>
                   </div>
                 </div>
               ) : null}
@@ -749,6 +779,32 @@ export function AdminHomepagePage() {
                         value={draft.about.body}
                         onChange={(e) => {
                           setDraft((p) => ({ ...p, about: { ...p.about, body: e.target.value } }));
+                          markDirty('about');
+                        }}
+                      />
+                    </FormField>
+                    <FormField
+                      label="About Section Photograph"
+                      hint="Displayed alongside the departmental overview narrative on the homepage."
+                      className="sm:col-span-2"
+                    >
+                      <ImageUploader
+                        folder="home"
+                        value={draft.about.image ?? ''}
+                        onChange={(url) => {
+                          setDraft((p) => ({ ...p, about: { ...p.about, image: url } }));
+                          markDirty('about');
+                        }}
+                      />
+                    </FormField>
+                    <FormField label="Photograph Caption" className="sm:col-span-2">
+                      <AdminInput
+                        value={draft.about.imageCaption ?? ''}
+                        onChange={(e) => {
+                          setDraft((p) => ({
+                            ...p,
+                            about: { ...p.about, imageCaption: e.target.value },
+                          }));
                           markDirty('about');
                         }}
                       />

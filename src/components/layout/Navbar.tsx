@@ -1,18 +1,21 @@
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Globe, Mail, MapPin, Menu, Phone, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useScrollSpy, useSiteSettings } from '../../hooks';
+import { usePublicSiteSettings, useScrollSpy } from '../../hooks';
 import { sanitizeUrl } from '../../lib/format';
 import type { NavigationItem } from '../../types';
 import { Container } from '../ui';
 
 const DEFAULT_NAV: NavigationItem[] = [
-  { id: 'about', label: 'About', link: '/#about', order: 1, visible: true },
-  { id: 'updates', label: 'Updates', link: '/updates', order: 2, visible: true },
-  { id: 'campus', label: 'Campus', link: '/#campus', order: 3, visible: true },
-  { id: 'faculty', label: 'Faculty', link: '/faculty', order: 4, visible: true },
+  { id: 'about', label: 'About', link: '/about', order: 1, visible: true },
+  { id: 'programs', label: 'Programs', link: '/programs', order: 2, visible: true },
+  { id: 'faculty', label: 'Faculty', link: '/faculty', order: 3, visible: true },
+  { id: 'research', label: 'Research', link: '/research', order: 4, visible: true },
   { id: 'journal', label: 'Journal', link: '/journal', order: 5, visible: true },
-  { id: 'contact', label: 'Contact', link: '/#contact', order: 6, visible: true },
+  { id: 'updates', label: 'Updates', link: '/updates', order: 6, visible: true },
+  { id: 'gallery', label: 'Gallery', link: '/gallery', order: 7, visible: true },
+  { id: 'contact', label: 'Contact', link: '/contact', order: 8, visible: true },
 ];
 
 function extractAnchorId(link: string): string | null {
@@ -22,7 +25,7 @@ function extractAnchorId(link: string): string | null {
   return id || null;
 }
 
-function DepartmentEmblem({ logo, alt }: { logo: string; alt: string }) {
+function AcademicEmblem({ logo, alt }: { logo: string; alt: string }) {
   const [imgFailed, setImgFailed] = useState(false);
 
   if (logo && !imgFailed) {
@@ -32,7 +35,7 @@ function DepartmentEmblem({ logo, alt }: { logo: string; alt: string }) {
         alt={alt}
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
-        className="h-9 w-9 shrink-0 rounded-full object-contain bg-accent p-1"
+        className="h-9 w-9 shrink-0 rounded-full border border-accent/50 bg-sand-soft object-contain p-1"
       />
     );
   }
@@ -40,7 +43,7 @@ function DepartmentEmblem({ logo, alt }: { logo: string; alt: string }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-primary shadow-[var(--shadow-subtle)]"
+      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sand-soft ring-2 ring-accent/55 shadow-[var(--shadow-subtle)]"
     >
       <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M5 20V11.5C5 7.4 8.2 4.5 12 3C15.8 4.5 19 7.4 19 11.5V20" />
@@ -52,8 +55,9 @@ function DepartmentEmblem({ logo, alt }: { logo: string; alt: string }) {
 }
 
 export function Navbar() {
-  const { data: settings } = useSiteSettings();
+  const { data: settings } = usePublicSiteSettings();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -130,15 +134,6 @@ export function Navbar() {
       }
     }
 
-    if (isHome && !anchor && link.startsWith('/') && link.length > 1) {
-      const sectionEl = document.getElementById(link.slice(1));
-      if (sectionEl) {
-        sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        navigate(`/#${link.slice(1)}`, { replace: true });
-        return;
-      }
-    }
-
     navigate(link);
   };
 
@@ -152,48 +147,50 @@ export function Navbar() {
         return;
       }
     }
-    navigate('/#contact');
+    navigate('/contact');
   };
+
+  const brandName =
+    settings.departmentName?.trim() || 'Educational Leadership & Management';
 
   return (
     <>
-      {/* Signature Top Institutional Utility Strip (Desktop only — keeps mobile sticky height minimal) */}
-      <div className="relative hidden overflow-hidden bg-primary text-white lg:block">
-        {/* Angled Electric Lime Corner Accent matching the reference theme */}
+      {/* Top Navy Blue Utility Strip with Soft Cream text and Coral highlights */}
+      <div className="relative hidden overflow-hidden bg-primary text-sand-soft lg:block">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-[26%] bg-accent"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[24%] bg-accent"
           style={{ clipPath: 'polygon(24px 0, 100% 0, 100% 100%, 0 100%)' }}
         />
         <Container className="relative flex h-9 items-center justify-between gap-6 text-xs">
-          <div className="flex min-w-0 items-center gap-6 text-white/90">
+          <div className="flex min-w-0 items-center gap-6 text-sand-soft/90">
             {settings.phone ? (
               <a
                 href={`tel:${settings.phone.replace(/\s+/g, '')}`}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-accent"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-accent-light"
               >
-                <Phone className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                <Phone className="h-3.5 w-3.5 shrink-0 text-accent-light" aria-hidden="true" />
                 <span className="tabular-nums">{settings.phone}</span>
               </a>
             ) : null}
             {settings.contactEmail ? (
               <a
                 href={`mailto:${settings.contactEmail}`}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-accent"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-accent-light"
               >
-                <Mail className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                <Mail className="h-3.5 w-3.5 shrink-0 text-accent-light" aria-hidden="true" />
                 <span>{settings.contactEmail}</span>
               </a>
             ) : null}
             {settings.address ? (
-              <span className="hidden xl:inline-flex min-w-0 items-center gap-1.5 text-white/80">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-                <span className="truncate max-w-[360px]">{settings.address}</span>
+              <span className="hidden xl:inline-flex min-w-0 items-center gap-1.5 text-sand/90">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-accent-light" aria-hidden="true" />
+                <span>{settings.address}</span>
               </span>
             ) : null}
           </div>
 
-          <div className="flex items-center gap-2.5 text-primary">
+          <div className="flex items-center gap-2.5">
             {socialLinks.map((social) => (
               <a
                 key={social.label}
@@ -202,7 +199,7 @@ export function Navbar() {
                 rel="noopener noreferrer"
                 aria-label={social.label}
                 title={social.label}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold uppercase text-accent transition-transform hover:scale-105"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold uppercase text-sand-soft transition-transform hover:scale-105 hover:bg-surface hover:text-primary"
               >
                 {social.label === 'website' ? (
                   <Globe className="h-3 w-3" aria-hidden="true" />
@@ -215,24 +212,25 @@ export function Navbar() {
         </Container>
       </div>
 
-      {/* Main Sticky Crisp White Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-sm">
+      {/* Main Sticky Soft Cream Navigation Bar */}
+      <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-md">
         <Container>
-          <div className="flex h-16 items-center justify-between gap-6">
-            {/* Zone 1: Lime Emblem + Single-line Department Wordmark */}
+          <div className="flex min-h-16 items-center justify-between gap-4 py-2.5">
             <Link
               to="/"
               onClick={() => setMobileOpen(false)}
-              className="flex min-w-0 items-center gap-2.5 whitespace-nowrap shrink-0 text-ink transition-colors hover:text-primary"
+              className="flex min-w-0 items-center gap-2.5 text-primary transition-colors hover:text-accent-text"
             >
-              <DepartmentEmblem logo={settings.logo} alt={settings.departmentName} />
-              <span className="truncate max-w-[200px] sm:max-w-[260px] lg:max-w-[280px] font-serif text-base font-bold tracking-[-0.02em] text-ink">
-                {settings.departmentShortName}
+              <AcademicEmblem logo={settings.logo} alt={brandName} />
+              <span className="font-serif text-[13.5px] min-[400px]:text-[15px] lg:text-[15.5px] xl:text-[1.0625rem] font-bold leading-tight tracking-[-0.015em] text-primary">
+                {brandName}
               </span>
             </Link>
 
-            {/* Zone 2: Clean Single-Line Navigation Links */}
-            <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
+            <nav
+              aria-label="Primary navigation"
+              className="hidden lg:flex shrink-0 items-center gap-3.5 xl:gap-5"
+            >
               {navItems.map((item) => {
                 const active = isItemActive(item);
                 const isExternal = item.link.startsWith('http://') || item.link.startsWith('https://');
@@ -249,24 +247,27 @@ export function Navbar() {
                         handleNavClick(item);
                       }
                     }}
-                    className={`whitespace-nowrap shrink-0 py-1 text-sm font-medium transition-colors duration-150 ${
-                      active
-                        ? 'text-ink underline decoration-primary decoration-2 underline-offset-8'
-                        : 'text-muted hover:text-ink'
+                    className={`group relative whitespace-nowrap shrink-0 py-1.5 text-sm font-medium transition-colors duration-150 ${
+                      active ? 'font-semibold text-primary' : 'text-muted hover:text-primary'
                     }`}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-accent transition-transform duration-200 origin-left ${
+                        active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                      }`}
+                    />
                   </a>
                 );
               })}
             </nav>
 
-            {/* Zone 3: Single Primary Pill CTA + Mobile Drawer Trigger */}
             <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={handlePrimaryCta}
-                className="hidden sm:inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-primary-hover cursor-pointer"
+                className="hidden sm:inline-flex items-center justify-center rounded-full bg-accent px-5 py-2.5 text-xs font-semibold text-primary whitespace-nowrap shrink-0 shadow-[var(--shadow-subtle)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FF8072] active:translate-y-0 cursor-pointer"
               >
                 Enquire Now
               </button>
@@ -277,7 +278,7 @@ export function Navbar() {
                 aria-expanded={mobileOpen}
                 aria-controls="mobile-navigation-menu"
                 aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors hover:border-primary hover:text-primary lg:hidden"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-sand-soft text-primary transition-colors hover:border-accent hover:text-accent-text lg:hidden"
               >
                 {mobileOpen ? (
                   <X className="h-4.5 w-4.5" aria-hidden="true" />
@@ -289,51 +290,57 @@ export function Navbar() {
           </div>
         </Container>
 
-        {/* Mobile navigation dropdown menu */}
-        {mobileOpen ? (
-          <div
-            id="mobile-navigation-menu"
-            className="border-t border-border bg-surface shadow-[var(--shadow-elevated)] lg:hidden"
-          >
-            <Container className="py-4">
-              <nav aria-label="Mobile navigation" className="flex flex-col">
-                {navItems.map((item) => {
-                  const active = isItemActive(item);
-                  const isExternal = item.link.startsWith('http://') || item.link.startsWith('https://');
-                  return (
-                    <a
-                      key={item.id}
-                      href={item.link}
-                      target={isExternal ? '_blank' : undefined}
-                      rel={isExternal ? 'noopener noreferrer' : undefined}
-                      aria-current={active ? (isHome ? 'location' : 'page') : undefined}
-                      onClick={(event) => {
-                        if (!isExternal) {
-                          event.preventDefault();
-                          handleNavClick(item);
-                        }
-                      }}
-                      className={`border-b border-border/60 py-3.5 text-sm font-semibold transition-colors ${
-                        active ? 'text-primary' : 'text-ink hover:text-primary'
-                      }`}
+        {/* Smooth Mobile Navigation Drawer */}
+        <AnimatePresence>
+          {mobileOpen ? (
+            <motion.div
+              id="mobile-navigation-menu"
+              initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden border-t border-border bg-surface shadow-[var(--shadow-elevated)] lg:hidden"
+            >
+              <Container className="py-4">
+                <nav aria-label="Mobile navigation" className="flex flex-col">
+                  {navItems.map((item) => {
+                    const active = isItemActive(item);
+                    const isExternal = item.link.startsWith('http://') || item.link.startsWith('https://');
+                    return (
+                      <a
+                        key={item.id}
+                        href={item.link}
+                        target={isExternal ? '_blank' : undefined}
+                        rel={isExternal ? 'noopener noreferrer' : undefined}
+                        aria-current={active ? (isHome ? 'location' : 'page') : undefined}
+                        onClick={(event) => {
+                          if (!isExternal) {
+                            event.preventDefault();
+                            handleNavClick(item);
+                          }
+                        }}
+                        className={`border-b border-border/60 py-3.5 text-sm font-semibold transition-colors ${
+                          active ? 'text-accent-text' : 'text-primary hover:text-accent-text'
+                        }`}
+                      >
+                        {item.label}
+                      </a>
+                    );
+                  })}
+                  <div className="mt-4 flex items-center">
+                    <button
+                      type="button"
+                      onClick={handlePrimaryCta}
+                      className="inline-flex items-center justify-center rounded-full bg-accent px-5 py-2.5 text-xs font-semibold text-primary shadow-[var(--shadow-subtle)] transition-colors hover:bg-[#FF8072]"
                     >
-                      {item.label}
-                    </a>
-                  );
-                })}
-                <div className="mt-4 flex items-center">
-                  <button
-                    type="button"
-                    onClick={handlePrimaryCta}
-                    className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-white"
-                  >
-                    Enquire Now
-                  </button>
-                </div>
-              </nav>
-            </Container>
-          </div>
-        ) : null}
+                      Enquire Now
+                    </button>
+                  </div>
+                </nav>
+              </Container>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </header>
     </>
   );

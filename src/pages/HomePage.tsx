@@ -5,9 +5,9 @@ import {
   useDocumentHead,
   useFaculty,
   useGallery,
-  useHomeContent,
   usePosts,
-  useSiteSettings,
+  usePublicHomeContent,
+  usePublicSiteSettings,
   useUpdates,
 } from '../hooks';
 import {
@@ -46,8 +46,8 @@ function SectionFallback() {
 }
 
 export function HomePage() {
-  const { data: settings } = useSiteSettings();
-  const { data: home, loading: homeLoading } = useHomeContent();
+  const { data: settings } = usePublicSiteSettings();
+  const { data: home, loading: homeLoading } = usePublicHomeContent();
   const { data: updates, loading: updatesLoading, error: updatesError } = useUpdates();
   const { data: gallery, loading: galleryLoading, error: galleryError } = useGallery();
   const { data: faculty, loading: facultyLoading, error: facultyError } = useFaculty();

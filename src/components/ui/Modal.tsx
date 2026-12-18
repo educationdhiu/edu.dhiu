@@ -57,11 +57,11 @@ export function Modal({
       }}
     >
       <div
-        className={`w-full ${MAX_WIDTH_CLASSES[maxWidth]} rounded-sm border border-border bg-surface shadow-[var(--shadow-elevated)]`}
+        className={`w-full ${MAX_WIDTH_CLASSES[maxWidth]} overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-elevated)]`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
           <div>
-            <h2 id="modal-heading" className="font-serif text-xl font-medium text-ink">
+            <h2 id="modal-heading" className="font-serif text-xl font-semibold text-primary">
               {title}
             </h2>
             {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
@@ -70,7 +70,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-muted transition-colors hover:bg-bg hover:text-ink"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted transition-colors hover:bg-sand hover:text-primary"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -79,7 +79,7 @@ export function Modal({
         <div className="max-h-[70vh] overflow-y-auto px-6 py-5">{children}</div>
 
         {footer ? (
-          <div className="flex items-center justify-end gap-3 border-t border-border bg-bg/60 px-6 py-4">
+          <div className="flex items-center justify-end gap-3 border-t border-border bg-sand-soft px-6 py-4">
             {footer}
           </div>
         ) : null}

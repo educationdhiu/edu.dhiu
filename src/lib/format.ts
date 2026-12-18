@@ -1,4 +1,5 @@
 import DOMPurify from 'dompurify';
+import type { DepartmentPageContent, HomeContent, SiteSettings } from '../types';
 import { slugifyTitle } from './slug';
 
 export function formatAcademicDate(isoDate: string): string {
@@ -249,4 +250,198 @@ export function prepareArticleContent(rawHtml: string): { html: string; headings
 
 export function sanitizeRichHtml(rawHtml: string): string {
   return prepareArticleContent(rawHtml).html;
+}
+
+/**
+ * Normalizes public-facing display text so "Department" / "Departmental" / "DELM"
+ * never appear on public views, without altering underlying Firestore documents.
+ */
+export function stripDepartmentPublicText(text: string): string {
+  if (!text) return text;
+  return text
+    .replace(
+      /\bDepartment\s+of\s+Educational\s+Leadership\s*(?:&amp;|&|and)\s*Management\b/gi,
+      'Educational Leadership & Management',
+    )
+    .replace(/\b\(DELM\)\b/g, '(ELM)')
+    .replace(/\bDELM\b/g, 'ELM')
+    .replace(/\bAbout\s+(?:the|our)\s+Department\b/gi, 'About Us')
+    .replace(/\bConnect\s+with\s+the\s+Department\s+Office\b/gi, 'Connect with the Academic Office')
+    .replace(/\bWrite\s+to\s+the\s+Department\b/gi, 'Write to Us')
+    .replace(/\bHead\s+of\s+(?:the\s+)?Department\b/gi, 'Head of Programme')
+    .replace(/\bDepartment\s+Seminar\s+Hall\b/gi, 'Academic Seminar Hall')
+    .replace(/\bDepartment\s+Notice\s+Board\b/gi, 'Academic Notice Board')
+    .replace(/\bDepartment\s+Notices\b/gi, 'Academic Notices')
+    .replace(/\bDepartment\s+Announcements\b/gi, 'Academic Announcements')
+    .replace(/\bDepartment\s+Research\s+Notes\b/gi, 'Academic Research Notes')
+    .replace(/\bDepartment\s+Office\b/gi, 'Academic Office')
+    .replace(/\bDepartment\s+Faculty\b/gi, 'Academic Faculty')
+    .replace(/\bDepartment\s+Calendar\b/gi, 'Academic Calendar')
+    .replace(/\bDepartment\s+Contributor\b/gi, 'Journal Contributor')
+    .replace(/\bDepartmental\s+Journal\b/gi, 'Scholarly Journal')
+    .replace(/\bDepartmental\s+Publication\b/gi, 'Scholarly Publication')
+    .replace(/\bDepartmental\s+Charter\b/gi, 'Institutional Charter')
+    .replace(/\bDepartmental\b/g, 'Academic')
+    .replace(/\bdepartmental\b/g, 'academic')
+    .replace(/\b(The|the|Our|our)\s+department('s|’s)?\b/g, '$1 programme$2')
+    .replace(/\bDepartments\b/g, 'Programmes')
+    .replace(/\bdepartments\b/g, 'programmes')
+    .replace(/\bDepartment\b/g, 'Academic')
+    .replace(/\bdepartment\b/g, 'programme');
+}
+
+export function stripDepartmentPublicHtml(html: string): string {
+  if (!html) return html;
+  return html
+    .split(/(<[^>]+>)/g)
+    .map((segment) => (segment.startsWith('<') ? segment : stripDepartmentPublicText(segment)))
+    .join('');
+}
+
+export function sanitizePublicSiteSettings(settings: SiteSettings): SiteSettings {
+  return {
+    ...settings,
+    departmentName: stripDepartmentPublicText(settings.departmentName),
+    departmentShortName: stripDepartmentPublicText(settings.departmentShortName),
+    tagline: stripDepartmentPublicText(settings.tagline),
+    footerText: stripDepartmentPublicText(settings.footerText),
+    maintenanceMessage: settings.maintenanceMessage
+      ? stripDepartmentPublicText(settings.maintenanceMessage)
+      : settings.maintenanceMessage,
+    seo: settings.seo
+      ? {
+          ...settings.seo,
+          siteTitle: stripDepartmentPublicText(settings.seo.siteTitle),
+          description: stripDepartmentPublicText(settings.seo.description),
+        }
+      : settings.seo,
+    announcementBanner: settings.announcementBanner
+      ? {
+          ...settings.announcementBanner,
+          text: stripDepartmentPublicText(settings.announcementBanner.text),
+          linkLabel: settings.announcementBanner.linkLabel
+            ? stripDepartmentPublicText(settings.announcementBanner.linkLabel)
+            : settings.announcementBanner.linkLabel,
+        }
+      : settings.announcementBanner,
+    navigation: settings.navigation
+      ? settings.navigation.map((item) => ({
+          ...item,
+          label: stripDepartmentPublicText(item.label),
+        }))
+      : settings.navigation,
+  };
+}
+
+export function sanitizePublicHomeContent(home: HomeContent): HomeContent {
+  return {
+    ...home,
+    hero: {
+      ...home.hero,
+      eyebrow: stripDepartmentPublicText(home.hero.eyebrow),
+      headline: stripDepartmentPublicText(home.hero.headline),
+      subtext: stripDepartmentPublicText(home.hero.subtext),
+      primaryButtonLabel: stripDepartmentPublicText(home.hero.primaryButtonLabel),
+      secondaryButtonLabel: stripDepartmentPublicText(home.hero.secondaryButtonLabel),
+      stats: home.hero.stats.map((stat) => ({
+        ...stat,
+        label: stripDepartmentPublicText(stat.label),
+        value: stripDepartmentPublicText(stat.value),
+        detail:
+          stat.detail === 'Vision, Focus, Approach & Mission'
+            ? 'Foundational academic domains'
+            : stripDepartmentPublicText(stat.detail),
+      })),
+    },
+    spotlight: {
+      ...home.spotlight,
+      eyebrow: stripDepartmentPublicText(home.spotlight.eyebrow),
+      title: stripDepartmentPublicText(home.spotlight.title),
+      description: stripDepartmentPublicText(home.spotlight.description),
+      bullets: home.spotlight.bullets.map(stripDepartmentPublicText),
+      linkLabel: stripDepartmentPublicText(home.spotlight.linkLabel),
+    },
+    about: {
+      ...home.about,
+      eyebrow: stripDepartmentPublicText(home.about.eyebrow),
+      heading: stripDepartmentPublicText(home.about.heading),
+      lead: stripDepartmentPublicText(home.about.lead),
+      body: stripDepartmentPublicText(home.about.body),
+      imageCaption: home.about.imageCaption
+        ? stripDepartmentPublicText(home.about.imageCaption)
+        : home.about.imageCaption,
+    },
+    pillars: (home.pillars ?? []).map((pillar) => ({
+      ...pillar,
+      title: stripDepartmentPublicText(pillar.title),
+      tag: stripDepartmentPublicText(pillar.tag),
+      description: stripDepartmentPublicText(pillar.description),
+    })),
+    pullQuote: {
+      ...home.pullQuote,
+      text: stripDepartmentPublicText(home.pullQuote.text),
+      attribution: stripDepartmentPublicText(home.pullQuote.attribution),
+      role: stripDepartmentPublicText(home.pullQuote.role),
+    },
+    updatesSection: {
+      ...home.updatesSection,
+      eyebrow: stripDepartmentPublicText(home.updatesSection.eyebrow),
+      heading: stripDepartmentPublicText(home.updatesSection.heading),
+      intro: stripDepartmentPublicText(home.updatesSection.intro),
+    },
+    campusSection: {
+      ...home.campusSection,
+      eyebrow: stripDepartmentPublicText(home.campusSection.eyebrow),
+      heading: stripDepartmentPublicText(home.campusSection.heading),
+      intro: stripDepartmentPublicText(home.campusSection.intro),
+      reflectionEyebrow: stripDepartmentPublicText(home.campusSection.reflectionEyebrow),
+      reflectionTitle: stripDepartmentPublicText(home.campusSection.reflectionTitle),
+      reflectionDescription: stripDepartmentPublicText(home.campusSection.reflectionDescription),
+      reflectionLinkLabel: stripDepartmentPublicText(home.campusSection.reflectionLinkLabel),
+    },
+    facultySection: {
+      ...home.facultySection,
+      eyebrow: stripDepartmentPublicText(home.facultySection.eyebrow),
+      heading: stripDepartmentPublicText(home.facultySection.heading),
+      intro: stripDepartmentPublicText(home.facultySection.intro),
+    },
+    journalSection: {
+      ...home.journalSection,
+      eyebrow: stripDepartmentPublicText(home.journalSection.eyebrow),
+      heading: stripDepartmentPublicText(home.journalSection.heading),
+      intro: stripDepartmentPublicText(home.journalSection.intro),
+    },
+    contact: {
+      ...home.contact,
+      eyebrow: stripDepartmentPublicText(home.contact.eyebrow),
+      heading: stripDepartmentPublicText(home.contact.heading),
+      highlightedWords: home.contact.highlightedWords.map(stripDepartmentPublicText),
+      description: stripDepartmentPublicText(home.contact.description),
+      officeHours: stripDepartmentPublicText(home.contact.officeHours),
+      ctaLabel: stripDepartmentPublicText(home.contact.ctaLabel),
+      websiteLabel: stripDepartmentPublicText(home.contact.websiteLabel),
+    },
+  };
+}
+
+export function sanitizePublicPageContent(page: DepartmentPageContent): DepartmentPageContent {
+  return {
+    ...page,
+    eyebrow: page.eyebrow ? stripDepartmentPublicText(page.eyebrow) : page.eyebrow,
+    title: stripDepartmentPublicText(page.title),
+    subtitle: page.subtitle ? stripDepartmentPublicText(page.subtitle) : page.subtitle,
+    heroAlt: page.heroAlt ? stripDepartmentPublicText(page.heroAlt) : page.heroAlt,
+    body: page.body ? stripDepartmentPublicHtml(page.body) : page.body,
+    ctaLabel: page.ctaLabel ? stripDepartmentPublicText(page.ctaLabel) : page.ctaLabel,
+    seoDescription: page.seoDescription
+      ? stripDepartmentPublicText(page.seoDescription)
+      : page.seoDescription,
+    items: page.items.map((item) => ({
+      ...item,
+      title: stripDepartmentPublicText(item.title),
+      subtitle: item.subtitle ? stripDepartmentPublicText(item.subtitle) : item.subtitle,
+      description: stripDepartmentPublicText(item.description),
+      badge: item.badge ? stripDepartmentPublicText(item.badge) : item.badge,
+    })),
+  };
 }

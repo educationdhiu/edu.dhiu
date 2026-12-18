@@ -46,6 +46,10 @@ function sanitizeUpdate(input: UpdateInput): UpdateInput {
     location: clampString(input.location, 200),
     shortDescription: clampString(input.shortDescription ?? '', 400),
     description: clampString(cleanDescription, VALIDATION_LIMITS.updateDescriptionMaxLength),
+    coverImage: sanitizeSafeUrl(input.coverImage ?? '', VALIDATION_LIMITS.urlMaxLength, {
+      allowRelative: true,
+    }),
+    coverAlt: clampString(input.coverAlt ?? '', 240),
     link: sanitizeSafeUrl(input.link, VALIDATION_LIMITS.urlMaxLength, {
       allowRelative: true,
       allowMailto: true,

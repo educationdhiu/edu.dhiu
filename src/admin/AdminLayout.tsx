@@ -4,6 +4,8 @@ import {
   ChevronDown,
   ClipboardList,
   ExternalLink,
+  FileText,
+  FolderOpen,
   HelpCircle,
   Home,
   Images,
@@ -43,6 +45,8 @@ const ROUTE_TITLES: Record<string, string> = {
   '/admin/gallery': 'Gallery',
   '/admin/faculty': 'Faculty',
   '/admin/homepage': 'Homepage Content',
+  '/admin/pages': 'Department Pages',
+  '/admin/media': 'Media Library',
   '/admin/messages': 'Messages',
   '/admin/settings': 'Site Settings',
   '/admin/admins': 'Administrators',
@@ -113,6 +117,18 @@ export function AdminLayout() {
       permission: 'manage_home_content',
     },
     {
+      label: 'Pages',
+      to: '/admin/pages',
+      icon: FileText,
+      permission: 'manage_pages',
+    },
+    {
+      label: 'Media Library',
+      to: '/admin/media',
+      icon: FolderOpen,
+      permission: 'manage_media',
+    },
+    {
       label: 'Messages',
       to: '/admin/messages',
       icon: Mail,
@@ -158,8 +174,8 @@ export function AdminLayout() {
         className={({ isActive }) =>
           `group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${
             isActive
-              ? 'bg-primary text-white font-semibold'
-              : 'text-ink/80 hover:bg-bg hover:text-primary'
+              ? 'bg-white/14 text-white font-semibold shadow-xs ring-1 ring-accent/50'
+              : 'text-sand-soft/80 hover:bg-white/8 hover:text-white'
           } ${compact ? 'justify-center px-2' : ''}`
         }
       >
@@ -167,7 +183,7 @@ export function AdminLayout() {
           <>
             <Icon
               className={`h-4 w-4 shrink-0 ${
-                isActive ? 'text-accent' : 'text-muted group-hover:text-primary'
+                isActive ? 'text-accent-light' : 'text-sand/75 group-hover:text-white'
               }`}
               aria-hidden="true"
             />
@@ -176,10 +192,10 @@ export function AdminLayout() {
               <span
                 className={`${
                   compact
-                    ? 'absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-[2px] px-1 text-[10px]'
-                    : 'ml-auto rounded-[2px] px-1.5 py-0.5 text-[11px]'
-                } font-mono font-medium ${
-                  isActive ? 'bg-accent text-ink' : 'bg-primary-soft text-primary'
+                    ? 'absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px]'
+                    : 'ml-auto rounded-full px-2 py-0.5 text-[11px]'
+                } font-mono font-semibold ${
+                  isActive ? 'bg-accent text-primary' : 'bg-sand text-primary'
                 }`}
               >
                 {item.badgeCount > 99 ? '99+' : item.badgeCount}
@@ -192,10 +208,10 @@ export function AdminLayout() {
   };
 
   const renderSidebarContent = (compact: boolean) => (
-    <div className="flex h-full flex-col bg-surface">
+    <div className="flex h-full flex-col bg-primary text-sand-soft">
       {/* Sidebar Brand */}
       <div
-        className={`flex h-16 items-center border-b border-border px-4 ${
+        className={`flex h-16 items-center border-b border-white/12 px-4 ${
           compact ? 'justify-center px-2' : 'justify-between gap-2'
         }`}
       >
@@ -203,15 +219,15 @@ export function AdminLayout() {
           to="/admin"
           className={`flex min-w-0 items-center gap-2.5 ${compact ? 'justify-center' : ''}`}
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-serif font-bold text-primary">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-serif font-bold text-primary shadow-xs">
             DH
           </div>
           {!compact ? (
             <div className="min-w-0">
-              <p className="truncate font-serif text-sm font-bold text-ink">
+              <p className="truncate font-serif text-sm font-bold text-white">
                 ELM Administration
               </p>
-              <p className="truncate text-[11px] text-muted">{settings.universityName}</p>
+              <p className="truncate text-[11px] text-sand/75">{settings.universityName}</p>
             </div>
           ) : null}
         </Link>
@@ -220,7 +236,7 @@ export function AdminLayout() {
             type="button"
             onClick={() => setMobileMenuOpen(false)}
             aria-label="Close navigation menu"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-sm text-muted hover:bg-bg hover:text-ink lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-sand/80 hover:bg-white/10 hover:text-white lg:hidden"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -231,7 +247,7 @@ export function AdminLayout() {
       <nav aria-label="Administration navigation" className="flex-1 overflow-y-auto px-3 py-4">
         <div className="space-y-1">
           {!compact ? (
-            <p className="px-3 pb-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
+            <p className="px-3 pb-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.12em] text-sand/60">
               Content
             </p>
           ) : null}
@@ -239,9 +255,9 @@ export function AdminLayout() {
         </div>
 
         {adminItems.length > 0 ? (
-          <div className="mt-6 space-y-1 border-t border-border pt-5">
+          <div className="mt-6 space-y-1 border-t border-white/12 pt-5">
             {!compact ? (
-              <p className="px-3 pb-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
+              <p className="px-3 pb-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.12em] text-sand/60">
                 Administration
               </p>
             ) : null}
@@ -251,13 +267,13 @@ export function AdminLayout() {
       </nav>
 
       {/* Sidebar Footer */}
-      <div className="space-y-1 border-t border-border p-3">
+      <div className="space-y-1 border-t border-white/12 p-3">
         {renderNavLink({ label: 'Admin Guide', to: '/admin/guide', icon: HelpCircle }, compact)}
         <button
           type="button"
           onClick={() => void signOutUser('manual')}
           title={compact ? 'Sign out' : undefined}
-          className={`flex w-full items-center gap-2.5 rounded-sm px-3 py-2 text-sm text-muted transition-colors hover:bg-danger/5 hover:text-danger ${
+          className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-sand/80 transition-colors hover:bg-white/10 hover:text-white ${
             compact ? 'justify-center px-2' : ''
           }`}
         >
@@ -272,7 +288,7 @@ export function AdminLayout() {
     <div className="flex min-h-screen bg-bg text-ink">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden shrink-0 border-r border-border transition-[width] duration-200 lg:block ${
+        className={`hidden shrink-0 border-r border-primary-hover transition-[width] duration-200 lg:block ${
           sidebarCollapsed ? 'w-[68px]' : 'w-64'
         }`}
       >
@@ -286,7 +302,7 @@ export function AdminLayout() {
             className="fixed inset-0 bg-ink/40 backdrop-blur-[1px]"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-10 w-64 max-w-[82vw] border-r border-border shadow-[var(--shadow-elevated)]">
+          <div className="relative z-10 w-64 max-w-[82vw] border-r border-primary-hover shadow-[var(--shadow-elevated)]">
             {renderSidebarContent(false)}
           </div>
         </div>

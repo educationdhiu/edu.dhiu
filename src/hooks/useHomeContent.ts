@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+import { sanitizePublicHomeContent } from '../lib/format';
 import { FALLBACK_HOME, usePublicDataContext } from './PublicDataContext';
 
 export function useHomeContent() {
@@ -11,4 +13,15 @@ export function useHomeContent() {
     error: null as Error | null,
     isFromFirestore: false,
   };
+}
+
+export function usePublicHomeContent() {
+  const result = useHomeContent();
+  return useMemo(
+    () => ({
+      ...result,
+      data: sanitizePublicHomeContent(result.data),
+    }),
+    [result],
+  );
 }

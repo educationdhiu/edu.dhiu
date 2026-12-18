@@ -13,8 +13,10 @@ import { AdminGalleryPage } from './pages/AdminGalleryPage';
 import { AdminGuidePage } from './pages/AdminGuidePage';
 import { AdminHomepagePage } from './pages/AdminHomepagePage';
 import { AdminJournalPage } from './pages/AdminJournalPage';
+import { AdminMediaPage } from './pages/AdminMediaPage';
 import { AdminMessagesPage } from './pages/AdminMessagesPage';
 import { AdminOverviewPage } from './pages/AdminOverviewPage';
+import { AdminPagesPage } from './pages/AdminPagesPage';
 import { AdminSettingsPage } from './pages/AdminSettingsPage';
 import { AdminUpdatesPage } from './pages/AdminUpdatesPage';
 
@@ -66,6 +68,8 @@ export default function AdminApp() {
           <Route path="gallery" element={<AdminGalleryPage />} />
           <Route path="faculty" element={<AdminFacultyPage />} />
           <Route path="homepage" element={<AdminHomepagePage />} />
+          <Route path="pages" element={<AdminPagesPage />} />
+          <Route path="media" element={<AdminMediaPage />} />
           <Route path="messages" element={<AdminMessagesPage />} />
           <Route path="guide" element={<AdminGuidePage />} />
           <Route path="account" element={<AdminAccountPage />} />

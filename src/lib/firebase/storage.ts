@@ -1,6 +1,8 @@
 import {
   deleteObject,
   getDownloadURL,
+  getMetadata,
+  listAll,
   ref,
   uploadBytes,
   uploadBytesResumable,
@@ -8,7 +10,24 @@ import {
 import { compressImageFile } from '../imageCompression';
 import { storage } from './config';
 
-export type MediaFolder = 'faculty' | 'posts' | 'gallery' | 'branding' | 'home';
+export type MediaFolder =
+  | 'faculty'
+  | 'posts'
+  | 'gallery'
+  | 'branding'
+  | 'home'
+  | 'updates'
+  | 'pages';
+
+export const ALL_MEDIA_FOLDERS: MediaFolder[] = [
+  'home',
+  'pages',
+  'gallery',
+  'posts',
+  'faculty',
+  'updates',
+  'branding',
+];
 
 const ALLOWED_IMAGE_TYPES = new Set([
   'image/jpeg',
@@ -22,7 +41,7 @@ const ALLOWED_IMAGE_TYPES = new Set([
  * - posts (cover & inline images): 2 MB
  * - faculty (portraits): 8 MB
  * - gallery: 5 MB
- * - branding / home: 2 MB
+ * - branding / home / updates / pages: 2 MB
  */
 export const FOLDER_MAX_IMAGE_BYTES: Record<MediaFolder, number> = {
   posts: 2 * 1024 * 1024,
@@ -30,6 +49,8 @@ export const FOLDER_MAX_IMAGE_BYTES: Record<MediaFolder, number> = {
   gallery: 5 * 1024 * 1024,
   branding: 2 * 1024 * 1024,
   home: 2 * 1024 * 1024,
+  updates: 2 * 1024 * 1024,
+  pages: 2 * 1024 * 1024,
 };
 
 export function validateImageFile(file: File, folder: MediaFolder = 'gallery'): void {
@@ -167,4 +188,52 @@ export async function deleteDepartmentAssetByUrl(url: string | undefined | null)
   } catch {
     // Non-fatal cleanup (e.g. object already deleted or referenced elsewhere)
   }
+}
+
+export interface StorageMediaAsset {
+  name: string;
+  path: string;
+  folder: MediaFolder;
+  url: string;
+  size: number;
+  contentType: string;
+  updatedAt: string;
+}
+
+export async function listDepartmentMedia(folderFilter?: MediaFolder): Promise<StorageMediaAsset[]> {
+  const folders = folderFilter ? [folderFilter] : ALL_MEDIA_FOLDERS;
+  const results: StorageMediaAsset[] = [];
+
+  await Promise.all(
+    folders.map(async (folder) => {
+      try {
+        const listResult = await listAll(ref(storage, `public/${folder}`));
+        await Promise.all(
+          listResult.items.map(async (itemRef) => {
+            try {
+              const [url, meta] = await Promise.all([
+                getDownloadURL(itemRef),
+                getMetadata(itemRef),
+              ]);
+              results.push({
+                name: itemRef.name,
+                path: itemRef.fullPath,
+                folder,
+                url,
+                size: meta.size ?? 0,
+                contentType: meta.contentType ?? 'image/*',
+                updatedAt: meta.updated ?? meta.timeCreated ?? '',
+              });
+            } catch {
+              // Skip unreadable object entries cleanly
+            }
+          }),
+        );
+      } catch {
+        // Folder might be empty or unavailable in Storage rules; skip gracefully
+      }
+    }),
+  );
+
+  return results.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }

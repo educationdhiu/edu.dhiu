@@ -1,14 +1,16 @@
 import type {
+  DepartmentPageInput,
   FacultyMemberInput,
   GalleryItemInput,
   HomeContentInput,
+  PageId,
   PostInput,
   SiteSettingsInput,
   UpdateInput,
 } from '../../types';
 
 export const SEED_SITE_SETTINGS: SiteSettingsInput = {
-  departmentName: 'Department of Educational Leadership & Management',
+  departmentName: 'Educational Leadership & Management',
   departmentShortName: 'Educational Leadership & Management',
   universityName: 'Darul Huda Islamic University',
   logo: '',
@@ -25,9 +27,9 @@ export const SEED_SITE_SETTINGS: SiteSettingsInput = {
   },
   customSocialLinks: [],
   footerText:
-    'Department of Educational Leadership & Management, Darul Huda Islamic University. All rights reserved.',
+    'Educational Leadership & Management, Darul Huda Islamic University. All rights reserved.',
   seo: {
-    siteTitle: 'Department of Educational Leadership & Management — Darul Huda Islamic University',
+    siteTitle: 'Educational Leadership & Management — Darul Huda Islamic University',
     description:
       'Advancing scholarly inquiry, ethical stewardship, and holistic Islamic pedagogy from Chemmad, Kerala.',
     ogImage: '',
@@ -48,12 +50,12 @@ export const SEED_SITE_SETTINGS: SiteSettingsInput = {
   },
   maintenanceMode: false,
   maintenanceMessage:
-    'The department website is undergoing scheduled maintenance. Please check back shortly or contact the department office directly.',
+    'The academic website is undergoing scheduled maintenance. Please check back shortly or contact the academic office directly.',
 };
 
 export const SEED_HOME_CONTENT: HomeContentInput = {
   hero: {
-    eyebrow: 'Department of Educational Leadership & Management · DHIU',
+    eyebrow: 'Educational Leadership & Management · DHIU',
     headline: 'Holistic Education & Islamic Pedagogy',
     highlightedWords: ['Islamic Pedagogy'],
     subtext:
@@ -67,7 +69,7 @@ export const SEED_HOME_CONTENT: HomeContentInput = {
       {
         label: 'Core Pillars',
         value: '04',
-        detail: 'Vision, Focus, Approach & Mission',
+        detail: 'Foundational academic domains',
       },
       {
         label: 'Scholarship Focus',
@@ -94,17 +96,17 @@ export const SEED_HOME_CONTENT: HomeContentInput = {
     bullets: [
       'Weekly colloquia in comparative pedagogy and institutional ethics',
       'Supervised field practicum across partner schools in Malabar',
-      'Peer-reviewed student research publication in the Departmental Journal',
+      'Peer-reviewed student research publication in the Scholarly Journal',
     ],
     image: '/src/assets/images/dhiu_library_seminar_1795841016228.jpg',
     linkLabel: 'View academic updates',
     linkHref: '/updates',
   },
   about: {
-    eyebrow: 'About the Department',
+    eyebrow: 'About Us',
     heading: 'Education is more than instruction. It is the art of shaping ethical possibility.',
     highlightedWords: ['ethical possibility'],
-    lead: 'Within Darul Huda Islamic University, our department examines how schools, seminaries, and universities cultivate moral clarity alongside intellectual rigor.',
+    lead: 'Within Darul Huda Islamic University, our programme examines how schools, seminaries, and universities cultivate moral clarity alongside intellectual rigor.',
     body: 'Our curriculum bridges foundational Islamic philosophies of tarbiyah and ta‘lim with contemporary scholarship in institutional governance, comparative pedagogy, and educational psychology. Through close mentorship, seminar colloquia, and empirical fieldwork across Kerala and beyond, candidates learn to steward learning communities with humility, discernment, and practical competence.',
     image: '/src/assets/images/dhiu_courtyard_study_1795841017150.jpg',
     imageCaption:
@@ -146,12 +148,12 @@ export const SEED_HOME_CONTENT: HomeContentInput = {
   ],
   pullQuote: {
     text: 'Leadership in education is never an exercise in mere administration; it is an act of sacred stewardship—guarding the dignity of the learner and the moral horizon of the community.',
-    attribution: 'Departmental Charter on Pedagogical Stewardship',
-    role: 'Department of Educational Leadership & Management, DHIU',
+    attribution: 'Institutional Charter on Pedagogical Stewardship',
+    role: 'Educational Leadership & Management, DHIU',
   },
   updatesSection: {
     eyebrow: 'News & Academic Calendar',
-    heading: 'Department Notices & Colloquia',
+    heading: 'Academic Notices & Colloquia',
     highlightedWords: ['Colloquia'],
     intro:
       'Stay informed about upcoming symposia, research methodology workshops, manuscript calls, and official academic schedules from Chemmad.',
@@ -161,7 +163,7 @@ export const SEED_HOME_CONTENT: HomeContentInput = {
     heading: 'Ideas into Action',
     highlightedWords: ['Action'],
     intro:
-      'Daily life in the department unfolds between shaded cloister seminars, archival reading rooms, and partner classrooms across Malappuram.',
+      'Daily academic life unfolds between shaded cloister seminars, archival reading rooms, and partner classrooms across Malappuram.',
     reflectionEyebrow: 'Fieldwork & Student Voices',
     reflectionTitle: 'Reflections from the Practicum',
     reflectionDescription:
@@ -177,7 +179,7 @@ export const SEED_HOME_CONTENT: HomeContentInput = {
       'Our faculty bring together classical Islamic scholarship, comparative education, institutional leadership, and educational psychology in close graduate mentorship.',
   },
   journalSection: {
-    eyebrow: 'Departmental Publication',
+    eyebrow: 'Scholarly Publication',
     heading: 'Scholarly Thought & Journal',
     highlightedWords: ['Journal'],
     intro:
@@ -185,10 +187,10 @@ export const SEED_HOME_CONTENT: HomeContentInput = {
   },
   contact: {
     eyebrow: 'Academic Inquiries',
-    heading: 'Connect with the Department Office',
-    highlightedWords: ['Department Office'],
+    heading: 'Connect with the Academic Office',
+    highlightedWords: ['Academic Office'],
     description:
-      'Prospective scholars, visiting lecturers, and partner institutions are welcome to write to the departmental office regarding postgraduate study, colloquia, or collaborative research.',
+      'Prospective scholars, visiting lecturers, and partner institutions are welcome to write to the academic office regarding postgraduate study, colloquia, or collaborative research.',
     officeHours: 'Saturday to Thursday, 9:00 AM – 4:30 PM IST',
     ctaLabel: 'Send Email',
     ctaHref: 'mailto:elm@dhiu.in',
@@ -248,9 +250,9 @@ export const SEED_FACULTY: SeedDocument<FacultyMemberInput>[] = [
         'Curriculum Policy & Strategic Planning',
       ],
       shortBio:
-        'Leads the Department of Educational Leadership & Management at Darul Huda Islamic University, focusing on value-centered institutional governance and curriculum renewal.',
+        'Leads Educational Leadership & Management at Darul Huda Islamic University, focusing on value-centered institutional governance and curriculum renewal.',
       biography:
-        '<p>Shafeeq Hudawi Karimukku leads the Department of Educational Leadership &amp; Management at Darul Huda Islamic University, Chemmad. His academic work examines value-centered institutional governance, leadership ethics in faith-integrated universities, and strategic curriculum renewal across affiliated learning networks.</p><p>In addition to guiding departmental academic planning, he mentors postgraduate candidates in qualitative leadership studies and collaborates with partner schools on reflective institutional development.</p>',
+        '<p>Shafeeq Hudawi Karimukku leads Educational Leadership &amp; Management at Darul Huda Islamic University, Chemmad. His academic work examines value-centered institutional governance, leadership ethics in faith-integrated universities, and strategic curriculum renewal across affiliated learning networks.</p><p>In addition to guiding academic planning, he mentors postgraduate candidates in qualitative leadership studies and collaborates with partner schools on reflective institutional development.</p>',
       email: 'shafeeq.karimukku@dhiu.in',
       phone: '',
       officeHours: 'Saturday to Thursday, 10:00 AM – 4:00 PM IST (by appointment)',
@@ -334,7 +336,7 @@ export const SEED_FACULTY: SeedDocument<FacultyMemberInput>[] = [
       shortBio:
         'Teaches educational psychology, cognitive development, and classroom assessment with a focus on adolescent moral agency and learner wellbeing.',
       biography:
-        '<p>Musawir Hudawi teaches courses in educational psychology, cognitive development, and classroom assessment within the Department of Educational Leadership &amp; Management at Darul Huda Islamic University.</p><p>His scholarly work focuses on adolescent moral agency, mentoring relationships in residential campuses, and compassionate approaches to formative evaluation that support deep intellectual growth.</p>',
+        '<p>Musawir Hudawi teaches courses in educational psychology, cognitive development, and classroom assessment within Educational Leadership &amp; Management at Darul Huda Islamic University.</p><p>His scholarly work focuses on adolescent moral agency, mentoring relationships in residential campuses, and compassionate approaches to formative evaluation that support deep intellectual growth.</p>',
       email: 'musawir.hudawi@dhiu.in',
       phone: '',
       officeHours: 'Saturday to Thursday, 10:00 AM – 4:00 PM IST (by appointment)',
@@ -354,11 +356,11 @@ export const SEED_POSTS: SeedDocument<PostInput>[] = [
       slug: 'reclaiming-adab-in-contemporary-educational-leadership',
       type: 'article',
       author: 'Shafeeq Hudawi Karimukku',
-      authorRole: 'Head of the Programme, Department of Educational Leadership & Management',
+      authorRole: 'Head of the Programme, Educational Leadership & Management',
       date: '2026-11-12',
       coverImage: '/src/assets/images/dhiu_manuscript_research_1795841018898.jpg',
       coverCaption:
-        'Classical pedagogical manuscripts and contemporary governance notebooks in the departmental reading room at Chemmad.',
+        'Classical pedagogical manuscripts and contemporary governance notebooks in the academic reading room at Chemmad.',
       excerpt:
         'An examination of how classical conceptions of adab reframe school administration from managerial compliance to ethical stewardship.',
       body: `<p>Contemporary discourse on educational management frequently borrows its vocabulary from corporate governance—efficiency metrics, throughput benchmarks, and compliance dashboards. While operational clarity matters for every institution, reducing the life of a school or university to procedural administration risks obscuring its deeper formative purpose.</p>
@@ -451,16 +453,16 @@ export const SEED_POSTS: SeedDocument<PostInput>[] = [
       date: '2026-10-08',
       coverImage: '/src/assets/images/dhiu_pedagogy_lecture_1795841016516.jpg',
       coverCaption:
-        'Faculty dialogue session on formative evaluation and student mentoring in the Department Seminar Hall.',
+        'Faculty dialogue session on formative evaluation and student mentoring in the Academic Seminar Hall.',
       excerpt:
         'Musawir Hudawi discusses formative feedback portfolios, psychological safety in residential campuses, and why assessment should illuminate growth rather than fear.',
-      body: `<p><em>In this departmental dialogue, the editorial desk speaks with Musawir Hudawi on how educational psychology and classical traditions of mentorship converge around humane, rigorous assessment.</em></p>
+      body: `<p><em>In this academic dialogue, the editorial desk speaks with Musawir Hudawi on how educational psychology and classical traditions of mentorship converge around humane, rigorous assessment.</em></p>
 <h2>Rethinking the Purpose of Evaluation</h2>
 <p><strong>Editorial Desk:</strong> In many higher learning environments, high-stakes examinations dominate student attention to the exclusion of genuine curiosity. How does educational psychology invite us to rethink assessment?</p>
 <p><strong>Musawir Hudawi:</strong> Assessment was originally conceived as a diagnostic companion to teaching—a way for mentor and student to see together what has taken root and what still requires patient cultivation. When assessment becomes purely punitive or rank-obsessed, students shift from deep comprehension to short-term performance.</p>
 <blockquote>A thoughtful evaluation never humiliates the learner; it clarifies the distance between present understanding and scholarly mastery while affirming the student’s capacity to walk it.</blockquote>
 <h2>Formative Practices in Residential Campuses</h2>
-<p><strong>Editorial Desk:</strong> What practical adjustments have shown the clearest impact in our department and partner schools?</p>
+<p><strong>Editorial Desk:</strong> What practical adjustments have shown the clearest impact across our programme and partner schools?</p>
 <p><strong>Musawir Hudawi:</strong> Three adjustments stand out immediately. First, replacing single terminal scores with mid-semester narrative feedback lets students revise arguments while the conceptual inquiry is still alive. Second, structured oral defense reflections help multilingual learners articulate complex ideas calmly without the artificial rush of timed scripts. Third, pairing academic feedback with quiet mentor check-ins reduces the isolation that often accompanies postgraduate research.</p>
 <h2>Sustaining Academic Rigor with Compassion</h2>
 <p><strong>Editorial Desk:</strong> Some administrators worry that formative approaches dilute standards. How do you respond?</p>
@@ -476,19 +478,19 @@ export const SEED_POSTS: SeedDocument<PostInput>[] = [
       slug: 'student-voice-fieldwork-reflections-malappuram-schools',
       type: 'student voice',
       author: 'Muhammed Ashfaq K.',
-      authorRole: 'Postgraduate Candidate, Department of Educational Leadership & Management',
+      authorRole: 'Postgraduate Candidate, Educational Leadership & Management',
       date: '2026-09-21',
       coverImage: '/src/assets/images/dhiu_courtyard_study_1795841017150.jpg',
       coverCaption:
         'Postgraduate scholars reviewing school practicum observation journals along the shaded courtyard veranda.',
       excerpt:
         'A postgraduate candidate reflects on six weeks of school-leadership observation, teacher collaboration, and community trust in northern Kerala.',
-      body: `<p>During our departmental practicum in Educational Management, I spent six weeks observing daily leadership routines in three community-supported schools in Tirurangadi taluk. Entering the field with analytical frameworks from policy textbooks, I quickly learned that resilient leadership rarely announces itself loudly.</p>
+      body: `<p>During our postgraduate practicum in Educational Management, I spent six weeks observing daily leadership routines in three community-supported schools in Tirurangadi taluk. Entering the field with analytical frameworks from policy textbooks, I quickly learned that resilient leadership rarely announces itself loudly.</p>
 <h2>Morning Routines and Unspoken Trust</h2>
 <p>The most effective principals began their mornings walking the veranda, greeting teachers, bus drivers, and parents by name, and noticing small logistical obstacles before classes commenced. Those twenty quiet minutes prevented minor misunderstandings from hardening into formal grievances.</p>
 <blockquote>Before a principal speaks about institutional vision in a staff meeting, teachers have already read that vision in how daily burdens are shared.</blockquote>
 <h2>What Staff Rooms Reveal About Governance</h2>
-<p>Across the three campuses, the tone of the midday staff room proved to be the most accurate barometer of school culture. In the school with the highest teacher retention, weekly department reviews felt less like top-down compliance briefings and more like collective problem-solving circles where junior teachers could ask candid questions about classroom pacing.</p>
+<p>Across the three campuses, the tone of the midday staff room proved to be the most accurate barometer of school culture. In the school with the highest teacher retention, weekly academic reviews felt less like top-down compliance briefings and more like collective problem-solving circles where junior teachers could ask candid questions about classroom pacing.</p>
 <h2>Bringing Field Observations Back to Theory</h2>
 <p>Returning to Chemmad to synthesize my field notes with my faculty advisor, I realized that scholarly theories of organizational trust only become lucid when witnessed in the quiet persistence of dedicated educators. Good management frameworks do not replace human attentiveness; they protect space for it to flourish.</p>`,
       status: 'published',
@@ -502,7 +504,7 @@ export const SEED_POSTS: SeedDocument<PostInput>[] = [
       slug: 'curriculum-coherence-in-integrated-islamic-universities',
       type: 'article',
       author: 'Shafeeq Hudawi Karimukku',
-      authorRole: 'Head of the Programme, Department of Educational Leadership & Management',
+      authorRole: 'Head of the Programme, Educational Leadership & Management',
       date: '2026-08-30',
       coverImage: '/src/assets/images/dhiu_campus_architecture_1795841014323.jpg',
       coverCaption:
@@ -541,7 +543,7 @@ export const SEED_POSTS: SeedDocument<PostInput>[] = [
         'Baseline survey findings from 48 early-career educators highlighting the decisive role of structured peer mentorship during the first two academic years.',
       body: `<p>Residential educational institutions place distinctive pastoral and scholarly expectations on newly appointed teachers. Beyond classroom instruction, early-career faculty often guide hostel study hours, mentor student clubs, and participate in community outreach. Without structured onboarding, promising educators can experience rapid exhaustion.</p>
 <h2>Survey Scope and Sample</h2>
-<p>During the 2025–2026 academic cycle, the department surveyed 48 lecturers in their first three years of service across nine residential colleges in northern Kerala. Respondents completed structured Likert inventories alongside open-ended reflection prompts on workload, mentorship access, and professional confidence.</p>
+<p>During the 2025–2026 academic cycle, the research team surveyed 48 lecturers in their first three years of service across nine residential colleges in northern Kerala. Respondents completed structured Likert inventories alongside open-ended reflection prompts on workload, mentorship access, and professional confidence.</p>
 <h2>Primary Findings</h2>
 <ul>
   <li>Educators paired with a designated senior mentor during their first semester reported significantly higher confidence in lesson pacing and classroom assessment.</li>
@@ -565,9 +567,9 @@ export const SEED_UPDATES: SeedDocument<UpdateInput>[] = [
       kind: 'event',
       date: '2026-12-08',
       time: '2:00 PM – 4:30 PM IST',
-      location: 'Department Seminar Hall, Academic Block B, Chemmad',
+      location: 'Academic Seminar Hall, Academic Block B, Chemmad',
       description:
-        '<p>An afternoon methodology workshop led by departmental faculty exploring classroom ethnography, semi-structured interview protocol design, and ethical fieldwork standards for postgraduate dissertation candidates.</p><h3>Workshop Agenda</h3><ul><li>Framing answerable research questions in school leadership and comparative pedagogy</li><li>Drafting participant consent forms and maintaining reflective field journals</li><li>Peer critique of first-year thesis proposals in small faculty-mentored circles</li></ul><p>All postgraduate scholars and visiting researchers from affiliated colleges are welcome to attend. Participants are encouraged to bring a one-page draft of their research design.</p>',
+        '<p>An afternoon methodology workshop led by academic faculty exploring classroom ethnography, semi-structured interview protocol design, and ethical fieldwork standards for postgraduate dissertation candidates.</p><h3>Workshop Agenda</h3><ul><li>Framing answerable research questions in school leadership and comparative pedagogy</li><li>Drafting participant consent forms and maintaining reflective field journals</li><li>Peer critique of first-year thesis proposals in small faculty-mentored circles</li></ul><p>All postgraduate scholars and visiting researchers from affiliated colleges are welcome to attend. Participants are encouraged to bring a one-page draft of their research design.</p>',
       link: 'https://www.dhiu.in',
       officialNotice: false,
       status: 'published',
@@ -583,7 +585,7 @@ export const SEED_UPDATES: SeedDocument<UpdateInput>[] = [
       time: '9:30 AM – 4:00 PM IST',
       location: 'Main Academic Auditorium, Darul Huda Islamic University, Chemmad',
       description:
-        '<p>A national scholarly symposium convening educators, institutional heads, and curriculum researchers to examine ethical leadership, teacher mentorship, and holistic assessment frameworks across South Asian learning institutions.</p><h3>Key Sessions</h3><ul><li><strong>Keynote Address:</strong> Reimagining Institutional Stewardship in Contemporary Higher Education</li><li><strong>Panel I:</strong> Classical Philosophies of Tarbiyah in Dialogue with Modern Educational Psychology</li><li><strong>Panel II:</strong> Community Trust, Faculty Wellbeing, and Participatory School Governance</li></ul><p>Registration is open to faculty members, school principals, and postgraduate researchers. Certificates of participation will be issued by the Department Office.</p>',
+        '<p>A national scholarly symposium convening educators, institutional heads, and curriculum researchers to examine ethical leadership, teacher mentorship, and holistic assessment frameworks across South Asian learning institutions.</p><h3>Key Sessions</h3><ul><li><strong>Keynote Address:</strong> Reimagining Institutional Stewardship in Contemporary Higher Education</li><li><strong>Panel I:</strong> Classical Philosophies of Tarbiyah in Dialogue with Modern Educational Psychology</li><li><strong>Panel II:</strong> Community Trust, Faculty Wellbeing, and Participatory School Governance</li></ul><p>Registration is open to faculty members, school principals, and postgraduate researchers. Certificates of participation will be issued by the Academic Office.</p>',
       link: 'https://www.dhiu.in',
       officialNotice: false,
       status: 'published',
@@ -599,7 +601,7 @@ export const SEED_UPDATES: SeedDocument<UpdateInput>[] = [
       time: '10:30 AM – 1:00 PM IST',
       location: 'Graduate Reference Reading Room, Hidaya Nagar, Chemmad',
       description:
-        '<p>An interactive faculty and practitioner roundtable examining how bilingual instructional materials and formative assessment rubrics can be aligned across secondary and undergraduate programmes.</p><p>Partner school academic coordinators will present case portfolios alongside faculty discussants from the Department of Educational Leadership &amp; Management.</p>',
+        '<p>An interactive faculty and practitioner roundtable examining how bilingual instructional materials and formative assessment rubrics can be aligned across secondary and undergraduate programmes.</p><p>Partner school academic coordinators will present case portfolios alongside faculty discussants from Educational Leadership &amp; Management.</p>',
       link: '',
       officialNotice: false,
       status: 'published',
@@ -608,14 +610,14 @@ export const SEED_UPDATES: SeedDocument<UpdateInput>[] = [
   {
     id: 'call-for-papers-departmental-journal-vol-04',
     data: {
-      title: 'Call for Manuscripts: Departmental Journal of Educational Leadership (Issue IV)',
+      title: 'Call for Manuscripts: Scholarly Journal of Educational Leadership (Issue IV)',
       slug: 'call-for-papers-departmental-journal-vol-04',
       kind: 'announcement',
       date: '2026-11-18',
       time: '',
-      location: 'Editorial Office, Department of Educational Leadership & Management',
+      location: 'Editorial Office, Educational Leadership & Management',
       description:
-        '<p>The editorial board of the Departmental Journal invites original research articles, comparative pedagogy notes, book reviews, and reflective practitioner essays for Issue IV.</p><h3>Submission Themes</h3><ul><li>Ethical leadership and institutional culture in faith-integrated schools and universities</li><li>Comparative studies of classical <em>halaqah</em> traditions and contemporary seminar methods</li><li>Formative assessment, learner wellbeing, and teacher mentorship in residential campuses</li></ul><p>Manuscripts (3,000–5,500 words for articles; 1,200–2,000 words for research notes) should follow Chicago author-date style and be submitted via email to the Department Office.</p>',
+        '<p>The editorial board of the Scholarly Journal invites original research articles, comparative pedagogy notes, book reviews, and reflective practitioner essays for Issue IV.</p><h3>Submission Themes</h3><ul><li>Ethical leadership and institutional culture in faith-integrated schools and universities</li><li>Comparative studies of classical <em>halaqah</em> traditions and contemporary seminar methods</li><li>Formative assessment, learner wellbeing, and teacher mentorship in residential campuses</li></ul><p>Manuscripts (3,000–5,500 words for articles; 1,200–2,000 words for research notes) should follow Chicago author-date style and be submitted via email to the Academic Office.</p>',
       link: 'mailto:elm@dhiu.in',
       officialNotice: true,
       status: 'published',
@@ -629,9 +631,9 @@ export const SEED_UPDATES: SeedDocument<UpdateInput>[] = [
       kind: 'announcement',
       date: '2026-11-05',
       time: '',
-      location: 'Department Notice Board & Student Portal',
+      location: 'Academic Notice Board & Student Portal',
       description:
-        '<p>Final-year postgraduate candidates are requested to review their partner school placement rosters and submit preliminary observation proposals to their assigned faculty advisors prior to the winter fieldwork cycle.</p><p>Orientation briefings for each placement cluster will be scheduled during the first week of December. Candidates requiring institutional introduction letters should collect them from the Department Office during working hours.</p>',
+        '<p>Final-year postgraduate candidates are requested to review their partner school placement rosters and submit preliminary observation proposals to their assigned faculty advisors prior to the winter fieldwork cycle.</p><p>Orientation briefings for each placement cluster will be scheduled during the first week of December. Candidates requiring institutional introduction letters should collect them from the Academic Office during working hours.</p>',
       link: '',
       officialNotice: true,
       status: 'published',
@@ -647,7 +649,7 @@ export const SEED_UPDATES: SeedDocument<UpdateInput>[] = [
       time: '',
       location: 'Graduate Reference Reading Room, Chemmad',
       description:
-        '<p>Bound copies and thematic abstracts of postgraduate dissertations defended during the 2024–2026 academic cycles have been catalogued in the departmental reference archive.</p><p>Students preparing literature reviews in school governance, Islamic educational philosophy, and classroom assessment may consult the index register during regular library hours.</p>',
+        '<p>Bound copies and thematic abstracts of postgraduate dissertations defended during the 2024–2026 academic cycles have been catalogued in the academic reference archive.</p><p>Students preparing literature reviews in school governance, Islamic educational philosophy, and classroom assessment may consult the index register during regular library hours.</p>',
       link: '',
       officialNotice: false,
       status: 'published',
@@ -661,9 +663,9 @@ export const SEED_UPDATES: SeedDocument<UpdateInput>[] = [
       kind: 'event',
       date: '2026-09-22',
       time: '10:00 AM – 12:15 PM IST',
-      location: 'Department Seminar Hall, Academic Block B, Chemmad',
+      location: 'Academic Seminar Hall, Academic Block B, Chemmad',
       description:
-        '<p>The opening lecture of the 2026–2027 academic session welcomed incoming postgraduate scholars with an address on pedagogical stewardship, intellectual humility, and the vocation of the teacher-leader.</p><p>Following the lecture, faculty mentors introduced semester seminar syllabi and guided students through the departmental research archive.</p>',
+        '<p>The opening lecture of the 2026–2027 academic session welcomed incoming postgraduate scholars with an address on pedagogical stewardship, intellectual humility, and the vocation of the teacher-leader.</p><p>Following the lecture, faculty mentors introduced semester seminar syllabi and guided students through the academic research archive.</p>',
       link: '',
       officialNotice: false,
       status: 'published',
@@ -679,7 +681,7 @@ export const SEED_UPDATES: SeedDocument<UpdateInput>[] = [
       time: '1:30 PM – 4:30 PM IST',
       location: 'Conference Room, Academic Block B, Chemmad',
       description:
-        '<p>A hands-on departmental workshop examining field-note triangulation, thematic coding of teacher interviews, and ethical confidentiality protocols for educational researchers working in community schools across Malappuram.</p><p>Summary methodological guides from the session remain archived for current dissertation scholars in the Department Office.</p>',
+        '<p>A hands-on academic workshop examining field-note triangulation, thematic coding of teacher interviews, and ethical confidentiality protocols for educational researchers working in community schools across Malappuram.</p><p>Summary methodological guides from the session remain archived for current dissertation scholars in the Academic Office.</p>',
       link: '',
       officialNotice: false,
       status: 'published',
@@ -721,7 +723,7 @@ export const SEED_GALLERY: SeedDocument<GalleryItemInput>[] = [
   {
     id: 'seminar-colloquium-hall',
     data: {
-      title: 'Department Seminar Hall',
+      title: 'Academic Seminar Hall',
       caption: 'Interactive graduate session in comparative pedagogy and reflective curriculum inquiry.',
       image: '/src/assets/images/dhiu_pedagogy_lecture_1795841016516.jpg',
       category: 'Colloquia',
@@ -746,6 +748,313 @@ export const SEED_GALLERY: SeedDocument<GalleryItemInput>[] = [
       image: '/src/assets/images/dhiu_editorial_archive_1795841892253.jpg',
       category: 'Research Archive',
       order: 6,
+    },
+  },
+];
+
+export const SEED_PAGES: { id: PageId; data: DepartmentPageInput }[] = [
+  {
+    id: 'home',
+    data: {
+      slug: 'home',
+      eyebrow: 'Landing Page Overview',
+      title: 'Educational Leadership & Management',
+      subtitle:
+        'Preparing reflective educators, institutional leaders, and curriculum scholars grounded in classical Islamic intellectual traditions and contemporary educational thought.',
+      heroImage: '/src/assets/images/dhiu_campus_architecture_1795841014323.jpg',
+      heroAlt: 'Arched colonnade and campus architecture at Darul Huda Islamic University, Chemmad',
+      body: '<p>Primary landing page hero, spotlight, and section headings are editable both from the Homepage Studio and here for metadata and SEO orchestration.</p>',
+      items: [],
+      ctaLabel: 'Explore the Journal',
+      ctaHref: '/journal',
+      seoDescription:
+        'Official portal of Educational Leadership & Management, Darul Huda Islamic University, Chemmad.',
+      status: 'published',
+    },
+  },
+  {
+    id: 'about',
+    data: {
+      slug: 'about',
+      eyebrow: 'About Us · DHIU',
+      title: 'Cultivating Ethical Pedagogy & Institutional Stewardship',
+      subtitle:
+        'Within Darul Huda Islamic University, Educational Leadership & Management examines how schools, seminaries, and universities nurture moral clarity alongside intellectual rigor.',
+      heroImage: '/src/assets/images/dhiu_courtyard_study_1795841017150.jpg',
+      heroAlt: 'Shaded courtyard cloister at Hidaya Nagar, Chemmad',
+      body: '<p>Established as part of Darul Huda Islamic University’s integrated postgraduate mandate, Educational Leadership &amp; Management serves educators, institutional administrators, and curriculum theorists seeking a coherent synthesis of Islamic philosophy of education (<em>tarbiyah</em> and <em>ta‘lim</em>) and contemporary leadership science.</p><p>Located in Chemmad, Malappuram, the programme operates at the intersection of classical seminary scholarship and a wide network of affiliated schools across India. Postgraduate candidates engage in close faculty mentorship, archival study, seminar colloquia, and empirical field research inside living school communities.</p>',
+      items: [
+        {
+          id: 'tradition-and-renewal',
+          badge: 'Heritage',
+          title: 'Rooted in Classical Islamic Pedagogy',
+          subtitle: 'Tarbiyah, Ta‘lim & Adab',
+          description:
+            'Every course interrogates contemporary management and instructional theories through classical Islamic conceptions of moral formation and purposeful knowledge.',
+          link: '/vision-mission',
+        },
+        {
+          id: 'partner-school-network',
+          badge: 'Fieldwork',
+          title: 'Connected to Affiliated Institutions',
+          subtitle: 'Supervised Practicum Across Kerala & Beyond',
+          description:
+            'Candidates work alongside principals, academic coordinators, and teachers in partner residential schools to diagnose institutional culture and strengthen classroom instruction.',
+          link: '/programs',
+        },
+        {
+          id: 'scholarly-publication',
+          badge: 'Research',
+          title: 'Active Culture of Action Research',
+          subtitle: 'Dissertations, Colloquia & Scholarly Journal',
+          description:
+            'Faculty and graduate scholars disseminate empirical and conceptual inquiries on school governance, pastoral care, and multilingual education.',
+          link: '/research',
+        },
+      ],
+      ctaLabel: 'Meet the Faculty',
+      ctaHref: '/faculty',
+      seoDescription:
+        'Learn about the history, intellectual ethos, and educational leadership mission of Educational Leadership & Management at Darul Huda Islamic University.',
+      status: 'published',
+    },
+  },
+  {
+    id: 'vision-mission',
+    data: {
+      slug: 'vision-mission',
+      eyebrow: 'Institutional Charter',
+      title: 'Vision, Mission & Core Academic Pillars',
+      subtitle:
+        'Guiding educational leaders to view administration and teaching not as mechanical compliance, but as sacred stewardship in service of the learner.',
+      heroImage: '/src/assets/images/dhiu_library_seminar_1795841016228.jpg',
+      heroAlt: 'Postgraduate reading room and seminar table at DHIU',
+      body: '<p><strong>Our Vision:</strong> To nurture an enduring generation of ethical educational leaders, researchers, and curriculum thinkers who harmonize prophetic wisdom with rigorous contemporary pedagogy.</p><p><strong>Our Mission:</strong> To advance scholarly inquiry into Islamic pedagogy, strengthen leadership capacity across partner schools and universities, and prepare educators whose intellectual depth is matched by humility and civic responsibility.</p>',
+      items: [
+        {
+          id: 'ethical-stewardship',
+          badge: 'Pillar 01',
+          title: 'Ethical Stewardship (Amanah)',
+          subtitle: 'Moral Governance in Learning Communities',
+          description:
+            'Framing institutional leadership as an ethical trust focused on teacher dignity, student flourishing, and transparent accountability.',
+        },
+        {
+          id: 'holistic-tarbiyah',
+          badge: 'Pillar 02',
+          title: 'Holistic Tarbiyah & Character Formation',
+          subtitle: 'Integrating Intellect & Spirit',
+          description:
+            'Ensuring cognitive rigor and spiritual formation reinforce one another across residential campuses, timetables, and co-curricular mentorship.',
+        },
+        {
+          id: 'comparative-pedagogy',
+          badge: 'Pillar 03',
+          title: 'Comparative Pedagogical Inquiry',
+          subtitle: 'Dialogue Across Traditions',
+          description:
+            'Critically engaging global educational psychology, curriculum evaluation, and qualitative research methods with Islamic epistemology.',
+        },
+        {
+          id: 'community-renewal',
+          badge: 'Pillar 04',
+          title: 'Community & Institutional Renewal',
+          subtitle: 'Theory Applied to Real Schools',
+          description:
+            'Translating postgraduate research into actionable professional development for principals, mudarrisun, and classroom teachers.',
+        },
+      ],
+      ctaLabel: 'Explore Academic Programs',
+      ctaHref: '/programs',
+      seoDescription:
+        'Read the Vision, Mission, and guiding academic principles of Educational Leadership & Management, DHIU.',
+      status: 'published',
+    },
+  },
+  {
+    id: 'programs',
+    data: {
+      slug: 'programs',
+      eyebrow: 'Graduate Curriculum',
+      title: 'Academic Programs & Seminar Tracks',
+      subtitle:
+        'Postgraduate formation combining classical textual seminars, educational governance, curriculum design, and supervised school-based action research.',
+      heroImage: '/src/assets/images/dhiu_pedagogy_lecture_1795841016516.jpg',
+      heroAlt: 'Graduate pedagogy colloquium inside the academic seminar hall',
+      body: '<p>Our postgraduate study architecture equips Hudawi scholars and graduate researchers with theoretical fluency and practical leadership judgment. Seminars are conducted in small cohorts to preserve dialogue, careful reading, and sustained faculty feedback.</p>',
+      items: [
+        {
+          id: 'pg-educational-leadership',
+          badge: 'Core Track',
+          title: 'Postgraduate Studies in Educational Leadership & Management',
+          subtitle: '2-Year Residential Seminar & Research Sequence',
+          description:
+            'Covers Islamic philosophy of education, school administration, instructional supervision, educational psychology, curriculum evaluation, and research methodology.',
+          link: '/faculty',
+        },
+        {
+          id: 'field-practicum',
+          badge: 'Practicum',
+          title: 'Supervised School Leadership Practicum',
+          subtitle: 'Partner Institutions Across Malabar',
+          description:
+            'Immersion placements where candidates observe principals, facilitate teacher workshops, audit mentoring structures, and write reflective field reports.',
+          link: '/updates',
+        },
+        {
+          id: 'colloquia-series',
+          badge: 'Weekly Forum',
+          title: 'Academic Research Colloquia & Methodology Labs',
+          subtitle: 'Qualitative & Action Research Mentorship',
+          description:
+            'Interactive sessions on ethnographic observation, qualitative coding, archival historiography, and scholarly writing for the Scholarly Journal.',
+          link: '/journal',
+        },
+      ],
+      ctaLabel: 'Inquire About Admissions',
+      ctaHref: '/contact',
+      seoDescription:
+        'Overview of postgraduate programs, seminars, and practicum placements at Educational Leadership & Management, DHIU.',
+      status: 'published',
+    },
+  },
+  {
+    id: 'faculty',
+    data: {
+      slug: 'faculty',
+      eyebrow: 'Academic Mentors',
+      title: 'Faculty & Scholars',
+      subtitle:
+        'Our faculty bring together classical Islamic scholarship, comparative education, institutional leadership, and educational psychology in close graduate mentorship.',
+      heroImage: '/src/assets/images/dhiu_campus_dialogue_1795841888609.jpg',
+      heroAlt: 'Faculty mentors conversing with graduate scholars along the veranda',
+      body: '<p>Meet the educators guiding postgraduate coursework, thesis supervision, and institutional advisory work within Educational Leadership &amp; Management.</p>',
+      items: [],
+      ctaLabel: 'Contact Faculty Office',
+      ctaHref: '/contact',
+      seoDescription:
+        'Browse faculty profiles, qualifications, teaching areas, and publications at Educational Leadership & Management, Darul Huda Islamic University.',
+      status: 'published',
+    },
+  },
+  {
+    id: 'research',
+    data: {
+      slug: 'research',
+      eyebrow: 'Research & Dissertations',
+      title: 'Research Thrusts & Publications',
+      subtitle:
+        'Advancing original scholarship on Islamic school leadership, multilingual pedagogy, moral formation, and community educational renewal.',
+      heroImage: '/src/assets/images/dhiu_editorial_archive_1795841892253.jpg',
+      heroAlt: 'Bound postgraduate dissertations in the academic reference archive',
+      body: '<p>Research within our programme emphasizes empirical engagement with real educational settings alongside conceptual clarity in Islamic educational thought. Below are our core research clusters together with live publications curated from our faculty and journal archives.</p>',
+      items: [
+        {
+          id: 'islamic-school-governance',
+          badge: 'Cluster 01',
+          title: 'Residential & Faith-Based School Governance',
+          subtitle: 'Leadership Culture & Pastoral Ecosystems',
+          description:
+            'Examining principalship styles, teacher retention, and mentor-student bonding in residential Islamic academies across South Asia.',
+        },
+        {
+          id: 'curriculum-integration',
+          badge: 'Cluster 02',
+          title: 'Curriculum Integration & Multilingual Literacy',
+          subtitle: 'Arabic, Malayalam, English & Urdu Classrooms',
+          description:
+            'Designing assessment and instructional frameworks that bridge traditional Dars texts with contemporary humanities and social sciences.',
+        },
+        {
+          id: 'teacher-formation',
+          badge: 'Cluster 03',
+          title: 'Reflective Teacher Formation & Assessment',
+          subtitle: 'Pedagogical Action Research',
+          description:
+            'Studying formative feedback loops, seminar dialogue methods, and ethical classroom discipline grounded in prophetic mercy.',
+        },
+      ],
+      ctaLabel: 'Read the Scholarly Journal',
+      ctaHref: '/journal',
+      seoDescription:
+        'Explore active research clusters, faculty publications, and postgraduate scholarship from Educational Leadership & Management, DHIU.',
+      status: 'published',
+    },
+  },
+  {
+    id: 'journal',
+    data: {
+      slug: 'journal',
+      eyebrow: 'Scholarly Publication',
+      title: 'Scholarly Thought & Journal',
+      subtitle:
+        'Explore essays, research notes, faculty dialogues, and student reflections examining pedagogy, institutional renewal, and moral formation.',
+      heroImage: '/src/assets/images/dhiu_editorial_archive_1795841892253.jpg',
+      heroAlt: 'Academic editorial archive and scholarly volumes',
+      body: '',
+      items: [],
+      ctaLabel: 'Explore Faculty Profiles',
+      ctaHref: '/faculty',
+      seoDescription:
+        'Read essays, research notes, interviews, and student reflections published by Educational Leadership & Management, DHIU.',
+      status: 'published',
+    },
+  },
+  {
+    id: 'updates',
+    data: {
+      slug: 'updates',
+      eyebrow: 'News & Academic Calendar',
+      title: 'Academic Notices & Colloquia',
+      subtitle:
+        'Stay informed about upcoming symposia, research methodology workshops, manuscript calls, and official academic schedules from Chemmad.',
+      heroImage: '/src/assets/images/dhiu_pedagogy_lecture_1795841016516.jpg',
+      heroAlt: 'Seminar hall hosting academic notices and colloquia',
+      body: '',
+      items: [],
+      ctaLabel: 'Contact Academic Office',
+      ctaHref: '/contact',
+      seoDescription:
+        'Upcoming colloquia, workshops, official academic circulars, and events from Educational Leadership & Management, Darul Huda Islamic University.',
+      status: 'published',
+    },
+  },
+  {
+    id: 'gallery',
+    data: {
+      slug: 'gallery',
+      eyebrow: 'Visual Chronicle',
+      title: 'Campus Spaces & Academic Life',
+      subtitle:
+        'Photographic glimpses from shaded cloisters, graduate seminars, library reading tables, and fieldwork dialogues at Hidaya Nagar, Chemmad.',
+      heroImage: '/src/assets/images/dhiu_campus_architecture_1795841014323.jpg',
+      heroAlt: 'Morning light across the Darul Huda Islamic University campus colonnade',
+      body: '<p>Explore curated visual documentation of academic gatherings, campus architecture, mentorship circles, and research archives.</p>',
+      items: [],
+      ctaLabel: 'Back to Home',
+      ctaHref: '/',
+      seoDescription:
+        'Photo gallery of campus architecture, faculty seminars, and student life at Educational Leadership & Management, DHIU.',
+      status: 'published',
+    },
+  },
+  {
+    id: 'contact',
+    data: {
+      slug: 'contact',
+      eyebrow: 'Academic Inquiries',
+      title: 'Connect with the Academic Office',
+      subtitle:
+        'Prospective scholars, visiting lecturers, and partner institutions are welcome to write to the academic office regarding postgraduate study, colloquia, or collaborative research.',
+      heroImage: '/src/assets/images/dhiu_campus_architecture_1795841014323.jpg',
+      heroAlt: 'Darul Huda Islamic University entrance at Hidaya Nagar, Chemmad',
+      body: '',
+      items: [],
+      ctaLabel: 'Visit University Website',
+      ctaHref: 'https://www.dhiu.in',
+      seoDescription:
+        'Office hours, postal address, and direct inquiry form for Educational Leadership & Management, Darul Huda Islamic University.',
+      status: 'published',
     },
   },
 ];

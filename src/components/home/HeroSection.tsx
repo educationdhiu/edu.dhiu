@@ -146,18 +146,24 @@ export function HeroSection({ home, settings, loading }: HeroSectionProps) {
                 />
 
                 <div className="relative overflow-hidden rounded-3xl bg-primary p-5 text-sand-soft shadow-[var(--shadow-elevated)]">
-                  {hero.image || spotlight.image ? (
-                    <div className="mb-3.5">
-                      <MediaFrame
-                        src={spotlight.image || hero.image}
-                        alt={spotlight.title || settings.departmentName}
-                        fallbackLabel={settings.departmentShortName}
-                        aspectClassName="aspect-[16/9] max-h-40 sm:max-h-44"
-                        priority
-                        className="rounded-2xl border-sand/15 bg-primary-surface"
-                      />
-                    </div>
-                  ) : null}
+                  {(() => {
+                    const spotlightMediaSrc =
+                      spotlight.image !== undefined ? spotlight.image : hero.image;
+                    if (!spotlightMediaSrc) return null;
+                    return (
+                      <div className="mb-3.5">
+                        <MediaFrame
+                          key={spotlightMediaSrc}
+                          src={spotlightMediaSrc}
+                          alt={spotlight.title || settings.departmentName}
+                          fallbackLabel={settings.departmentShortName}
+                          aspectClassName="aspect-[16/9] max-h-40 sm:max-h-44"
+                          priority
+                          className="rounded-2xl border-sand/15 bg-primary-surface"
+                        />
+                      </div>
+                    );
+                  })()}
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand/15 pb-2.5">
                     <ThemeEyebrow label={spotlight.eyebrow || 'Academic Focus'} dark />

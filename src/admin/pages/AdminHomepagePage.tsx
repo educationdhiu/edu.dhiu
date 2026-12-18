@@ -14,9 +14,10 @@ import {
   Save,
   Target,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, HighlightText, Skeleton } from '../../components/ui';
 import { useHomeContent } from '../../hooks';
+import { deleteDepartmentAssetByUrl } from '../../lib/firebase';
 import { SEED_HOME_CONTENT } from '../../lib/firebase/seedData';
 import { saveHomeContent } from '../../services';
 import {
@@ -128,6 +129,7 @@ export function AdminHomepagePage() {
   const [saving, setSaving] = useState(false);
   const [resetDialogTab, setResetDialogTab] = useState<EditorTab | null>(null);
   const [draggedSection, setDraggedSection] = useState<HomeSectionKey | null>(null);
+  const pendingCleanupUrlsRef = useRef<Set<string>>(new Set());
 
   // Sync incoming Firestore updates for tabs that haven't been modified locally
   useEffect(() => {
@@ -140,10 +142,31 @@ export function AdminHomepagePage() {
     setDirtyTabs((prev) => new Set(prev).add(tab));
   };
 
+  const queueSupersededUrl = (url: string) => {
+    if (url) {
+      pendingCleanupUrlsRef.current.add(url);
+    }
+  };
+
+  const flushSupersededUrls = (savedState: HomeContentInput) => {
+    if (pendingCleanupUrlsRef.current.size === 0) return;
+    const stillReferenced = new Set(
+      [savedState.hero.image, savedState.spotlight.image, savedState.about.image].filter(Boolean),
+    );
+    const toDelete = Array.from(pendingCleanupUrlsRef.current).filter(
+      (url) => !stillReferenced.has(url),
+    );
+    pendingCleanupUrlsRef.current.clear();
+    for (const url of toDelete) {
+      void deleteDepartmentAssetByUrl(url);
+    }
+  };
+
   const persistSection = async (tab: EditorTab, nextState: HomeContentInput, auditSummary: string) => {
     setSaving(true);
     try {
       await saveHomeContent(nextState);
+      flushSupersededUrls(nextState);
       await writeAudit({
         action: 'update',
         resourceType: 'homeContent',
@@ -555,6 +578,7 @@ export function AdminHomepagePage() {
                       <ImageUploader
                         folder="home"
                         value={draft.hero.image ?? ''}
+                        onDeferDelete={queueSupersededUrl}
                         onChange={(url) => {
                           setDraft((p) => ({ ...p, hero: { ...p.hero, image: url } }));
                           markDirty('hero');
@@ -718,6 +742,7 @@ export function AdminHomepagePage() {
                       <ImageUploader
                         folder="home"
                         value={draft.spotlight.image ?? ''}
+                        onDeferDelete={queueSupersededUrl}
                         onChange={(url) => {
                           setDraft((p) => ({ ...p, spotlight: { ...p.spotlight, image: url } }));
                           markDirty('spotlight');
@@ -791,6 +816,7 @@ export function AdminHomepagePage() {
                       <ImageUploader
                         folder="home"
                         value={draft.about.image ?? ''}
+                        onDeferDelete={queueSupersededUrl}
                         onChange={(url) => {
                           setDraft((p) => ({ ...p, about: { ...p.about, image: url } }));
                           markDirty('about');

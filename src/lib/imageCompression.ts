@@ -11,12 +11,16 @@ export async function compressImageFile(
     maxBytes?: number;
   },
 ): Promise<File> {
-  if (typeof window === 'undefined' || !file.type.startsWith('image/')) {
+  const normalizedType = (
+    file.type === 'image/jpg' ? 'image/jpeg' : file.type
+  ).toLowerCase();
+
+  if (typeof window === 'undefined' || (!normalizedType.startsWith('image/') && !/\.(jpe?g|png|webp|avif)$/i.test(file.name))) {
     return file;
   }
 
   // Skip SVGs or very small already-optimized images under 120 KB
-  if (file.type === 'image/svg+xml' || file.size < 120 * 1024) {
+  if (normalizedType === 'image/svg+xml' || file.size < 120 * 1024) {
     return file;
   }
 
@@ -53,7 +57,8 @@ export async function compressImageFile(
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(imageBitmap, 0, 0, targetWidth, targetHeight);
 
-  const outputType = file.type === 'image/png' ? 'image/webp' : file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+  const outputType =
+    normalizedType === 'image/png' || normalizedType === 'image/webp' ? 'image/webp' : 'image/jpeg';
   const ext = outputType === 'image/webp' ? 'webp' : 'jpg';
   const baseName = file.name.replace(/\.[^.]+$/, '');
 

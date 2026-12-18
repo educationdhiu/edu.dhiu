@@ -8,7 +8,7 @@ import {
   uploadBytesResumable,
 } from 'firebase/storage';
 import { compressImageFile } from '../imageCompression';
-import { storage } from './config';
+import { auth, firebaseConfig, storage } from './config';
 
 export type MediaFolder =
   | 'faculty'
@@ -53,8 +53,22 @@ export const FOLDER_MAX_IMAGE_BYTES: Record<MediaFolder, number> = {
   pages: 2 * 1024 * 1024,
 };
 
-export function validateImageFile(file: File, folder: MediaFolder = 'gallery'): void {
-  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+export function resolveImageContentType(file: File): string {
+  const rawType = file.type.trim().toLowerCase();
+  if (rawType === 'image/jpg') return 'image/jpeg';
+  if (ALLOWED_IMAGE_TYPES.has(rawType)) return rawType;
+
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+  if (ext === 'png') return 'image/png';
+  if (ext === 'webp') return 'image/webp';
+  if (ext === 'avif') return 'image/avif';
+  return rawType;
+}
+
+export function validateImageFile(file: File, folder: MediaFolder = 'gallery'): string {
+  const contentType = resolveImageContentType(file);
+  if (!ALLOWED_IMAGE_TYPES.has(contentType)) {
     throw new Error('Only JPG, PNG, WebP, and AVIF images are supported.');
   }
   const maxBytes = FOLDER_MAX_IMAGE_BYTES[folder];
@@ -62,6 +76,7 @@ export function validateImageFile(file: File, folder: MediaFolder = 'gallery'): 
     const maxMb = Math.round(maxBytes / (1024 * 1024));
     throw new Error(`Image size must not exceed ${maxMb} MB for this section.`);
   }
+  return contentType;
 }
 
 function buildSafeStoragePath(folder: MediaFolder, fileName: string): string {
@@ -73,26 +88,126 @@ function buildSafeStoragePath(folder: MediaFolder, fileName: string): string {
   return `public/${folder}/${Date.now()}-${safeBaseName}`;
 }
 
+async function ensureAdminAuthToken(): Promise<void> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('Your administrator session has expired. Please sign in again before uploading.');
+  }
+  try {
+    await user.getIdToken();
+  } catch {
+    throw new Error('Could not verify your administrator credentials. Please sign in again.');
+  }
+}
+
+async function probeBucketMissing(bucket: string): Promise<boolean> {
+  if (!bucket || typeof fetch === 'undefined') return false;
+  try {
+    const res = await fetch(
+      `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(bucket)}/o?maxResults=1`,
+      { method: 'GET' },
+    );
+    return res.status === 404;
+  } catch {
+    return false;
+  }
+}
+
+export async function formatStorageError(error: unknown, action: 'upload' | 'delete' | 'list' = 'upload'): Promise<Error> {
+  const storageErr = error as {
+    code?: string;
+    message?: string;
+    customData?: { serverResponse?: string };
+  };
+  const code = storageErr?.code ?? '';
+  const serverResponse = storageErr?.customData?.serverResponse ?? '';
+  const bucket = firebaseConfig.storageBucket || storage.app.options.storageBucket || '';
+
+  if (code === 'storage/bucket-not-found' || code === 'storage/project-not-found') {
+    return new Error(
+      `Firebase Storage bucket "${bucket}" was not found. Enable Firebase Storage in Firebase Console -> Storage and publish storage.rules.`,
+    );
+  }
+
+  if (code === 'storage/unknown') {
+    const mentionsMissing =
+      serverResponse.includes('404') ||
+      serverResponse.includes('Not Found') ||
+      serverResponse.includes('NoSuchBucket') ||
+      (await probeBucketMissing(bucket));
+
+    if (mentionsMissing) {
+      return new Error(
+        `Firebase Storage bucket "${bucket}" is not provisioned yet (HTTP 404 Not Found). Enable Storage in Firebase Console (Storage -> Get Started) and publish storage.rules. Your existing image has not been modified.`,
+      );
+    }
+
+    return new Error(
+      `Firebase Storage rejected the ${action} request (storage/unknown). Verify Firebase Storage is enabled, storage.rules are published, and your admin account is authorized. Your existing image remains safe.`,
+    );
+  }
+
+  if (code === 'storage/unauthorized') {
+    return new Error(
+      'Permission denied by Firebase Storage rules. Verify you are signed in with an authorized administrator account and that storage.rules are published.',
+    );
+  }
+
+  if (code === 'storage/unauthenticated') {
+    return new Error('Administrator authentication is required. Please sign in again and retry.');
+  }
+
+  if (code === 'storage/quota-exceeded') {
+    return new Error('Firebase Storage quota exceeded for this project.');
+  }
+
+  if (code === 'storage/retry-limit-exceeded') {
+    return new Error('Upload timed out due to a network or server response error. Please try again.');
+  }
+
+  if (code === 'storage/canceled') {
+    return new Error('Image upload was canceled.');
+  }
+
+  if (code === 'storage/object-not-found') {
+    return new Error('The target image file no longer exists in Firebase Storage.');
+  }
+
+  if (error instanceof Error) {
+    return error;
+  }
+
+  return new Error(`Firebase Storage ${action} failed. Please try again.`);
+}
+
 export async function uploadDepartmentAsset(
   folder: MediaFolder,
   file: File,
 ): Promise<{ path: string; url: string }> {
-  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+  await ensureAdminAuthToken();
+  const initialType = resolveImageContentType(file);
+  if (!ALLOWED_IMAGE_TYPES.has(initialType)) {
     throw new Error('Only JPG, PNG, WebP, and AVIF images are supported.');
   }
+
   const processed = await compressImageFile(file, {
     maxDimension: folder === 'branding' ? 1024 : 1920,
     maxBytes: FOLDER_MAX_IMAGE_BYTES[folder],
   });
-  validateImageFile(processed, folder);
+  const contentType = validateImageFile(processed, folder);
   const path = buildSafeStoragePath(folder, processed.name);
   const storageRef = ref(storage, path);
-  await uploadBytes(storageRef, processed, {
-    contentType: processed.type,
-    cacheControl: 'public, max-age=31536000',
-  });
-  const url = await getDownloadURL(storageRef);
-  return { path, url };
+
+  try {
+    await uploadBytes(storageRef, processed, {
+      contentType,
+      cacheControl: 'public, max-age=31536000',
+    });
+    const url = await getDownloadURL(storageRef);
+    return { path, url };
+  } catch (err) {
+    throw await formatStorageError(err, 'upload');
+  }
 }
 
 export async function uploadDepartmentAssetWithProgress(
@@ -100,21 +215,24 @@ export async function uploadDepartmentAssetWithProgress(
   file: File,
   onProgress?: (percent: number) => void,
 ): Promise<{ path: string; url: string }> {
-  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+  await ensureAdminAuthToken();
+  const initialType = resolveImageContentType(file);
+  if (!ALLOWED_IMAGE_TYPES.has(initialType)) {
     throw new Error('Only JPG, PNG, WebP, and AVIF images are supported.');
   }
+
   onProgress?.(5);
   const processed = await compressImageFile(file, {
     maxDimension: folder === 'branding' ? 1024 : 1920,
     maxBytes: FOLDER_MAX_IMAGE_BYTES[folder],
   });
-  validateImageFile(processed, folder);
+  const contentType = validateImageFile(processed, folder);
   const path = buildSafeStoragePath(folder, processed.name);
   const storageRef = ref(storage, path);
 
   return new Promise((resolve, reject) => {
     const task = uploadBytesResumable(storageRef, processed, {
-      contentType: processed.type,
+      contentType,
       cacheControl: 'public, max-age=31536000',
     });
 
@@ -129,14 +247,16 @@ export async function uploadDepartmentAssetWithProgress(
           onProgress?.(pct);
         }
       },
-      (error) => reject(error),
+      (error) => {
+        void formatStorageError(error, 'upload').then(reject);
+      },
       async () => {
         try {
           const url = await getDownloadURL(task.snapshot.ref);
           onProgress?.(100);
           resolve({ path, url });
         } catch (err) {
-          reject(err);
+          reject(await formatStorageError(err, 'upload'));
         }
       },
     );
@@ -144,18 +264,25 @@ export async function uploadDepartmentAssetWithProgress(
 }
 
 /**
- * Extracts a Firebase Storage object path from a download URL or gs:// path.
- * Returns null for local static assets (e.g. /src/assets/...) or non-Firebase URLs.
+ * Extracts a Firebase Storage object path from a download URL for this project's bucket.
+ * Returns null for local static assets (e.g. /src/assets/...) or external URLs.
  */
 export function extractStoragePathFromUrl(url: string): string | null {
   if (!url) return null;
   if (url.startsWith('public/')) return url;
   try {
     const parsed = new URL(url);
+    const configuredBucket = firebaseConfig.storageBucket || storage.app.options.storageBucket || '';
     if (
       parsed.hostname.includes('firebasestorage.googleapis.com') ||
       parsed.hostname.includes('firebasestorage.app')
     ) {
+      if (configuredBucket && parsed.pathname.includes('/b/')) {
+        const bucketMatch = parsed.pathname.match(/\/b\/([^/]+)\/o\//);
+        if (bucketMatch?.[1] && bucketMatch[1] !== configuredBucket) {
+          return null;
+        }
+      }
       const match = parsed.pathname.match(/\/o\/(.+)$/);
       if (match?.[1]) {
         const decoded = decodeURIComponent(match[1]);
@@ -171,8 +298,17 @@ export function extractStoragePathFromUrl(url: string): string | null {
 }
 
 export async function deleteDepartmentAsset(storagePath: string): Promise<void> {
+  await ensureAdminAuthToken();
   const storageRef = ref(storage, storagePath);
-  await deleteObject(storageRef);
+  try {
+    await deleteObject(storageRef);
+  } catch (err) {
+    const code = (err as { code?: string })?.code ?? '';
+    if (code === 'storage/object-not-found') {
+      return;
+    }
+    throw await formatStorageError(err, 'delete');
+  }
 }
 
 /**
@@ -186,7 +322,7 @@ export async function deleteDepartmentAssetByUrl(url: string | undefined | null)
   try {
     await deleteDepartmentAsset(path);
   } catch {
-    // Non-fatal cleanup (e.g. object already deleted or referenced elsewhere)
+    // Non-fatal cleanup (e.g. object already deleted or bucket not provisioned)
   }
 }
 

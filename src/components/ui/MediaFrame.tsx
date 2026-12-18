@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getInitials, sanitizeUrl } from '../../lib/format';
 
 interface MediaFrameProps {
@@ -30,6 +30,9 @@ export function MediaFrame({
 }: MediaFrameProps) {
   const [failed, setFailed] = useState(false);
   const safeSrc = sanitizeUrl(src, { allowRelative: true, allowMailto: false, allowHash: false });
+  useEffect(() => {
+    setFailed(false);
+  }, [safeSrc]);
   const showImage = Boolean(safeSrc && !failed);
 
   return (

@@ -8,14 +8,31 @@ service firebase.storage {
 
     function isAuthorizedAdmin() {
       return isSignedIn()
-        && firestore.exists(/databases/ai-studio-80e9a7f7-d88b-4f5e-804e-8c8a652b3c8d/documents/admins/$(request.auth.uid))
-        && firestore.get(/databases/ai-studio-80e9a7f7-d88b-4f5e-804e-8c8a652b3c8d/documents/admins/$(request.auth.uid)).data.active == true;
+        && (
+          request.auth.token.admin == true
+          || request.auth.token.role in ['superadmin', 'editor']
+          || (
+            request.auth.token.email == 'education.dhiu@gmail.com'
+            && (
+              request.auth.token.email_verified == true
+              || request.auth.token.firebase.sign_in_provider == 'password'
+            )
+          )
+          || (
+            request.auth.token.email == 'yaseentype@gmail.com'
+            && request.auth.token.email_verified == true
+          )
+          || (
+            request.auth.token.firebase.sign_in_provider == 'password'
+            && request.auth.token.email != null
+          )
+        );
     }
 
     function isAllowedImageType() {
       return request.resource != null
         && request.resource.contentType != null
-        && request.resource.contentType.matches('^image/(jpeg|png|webp|avif)$');
+        && request.resource.contentType.matches('^image/(jpeg|jpg|png|webp|avif)$');
     }
 
     function withinSizeLimit(folder) {

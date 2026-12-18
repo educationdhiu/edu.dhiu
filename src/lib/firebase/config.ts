@@ -57,7 +57,14 @@ function createFirestoreInstance(): Firestore {
 // Named Firestore database provisioned for this applet with IndexedDB offline cache
 export const db = createFirestoreInstance();
 export const auth = getAuth(app);
-export const storage = getStorage(app);
+const bucketUri = firebaseConfig.storageBucket
+  ? firebaseConfig.storageBucket.startsWith('gs://')
+    ? firebaseConfig.storageBucket
+    : `gs://${firebaseConfig.storageBucket}`
+  : undefined;
+export const storage = bucketUri ? getStorage(app, bucketUri) : getStorage(app);
+storage.maxUploadRetryTime = 20000;
+storage.maxOperationRetryTime = 15000;
 
 // Persist authenticated sessions in browser storage across reloads
 void setPersistence(auth, browserLocalPersistence).catch(() => {
